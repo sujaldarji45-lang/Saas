@@ -3205,12 +3205,15 @@ a {
 
 .toolspace-hero-clean {
   width: 100%;
-  max-width: 560px;
+  max-width: 590px;
   margin: 0 auto;
   background: transparent;
   border: none;
   box-shadow: none;
-  border-radius: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  -webkit-mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 76%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 90% at 50% 50%, #000 76%, transparent 100%);
 }
 
 .toolspace-laptop-img {
@@ -3220,7 +3223,8 @@ a {
   background: transparent;
   border: none;
   box-shadow: none;
-  border-radius: 0;
+  border-radius: 20px;
+  mix-blend-mode: multiply;
 }
 
 .category-strip-section {
@@ -3653,14 +3657,16 @@ a {
 
 /* RICH FORMATTED DESCRIPTION (SUPPORTS UP TO 40,000 CHARS) */
 .sa-rich-description {
-  color: #1E293B;
-  font-size: 0.96rem;
-  line-height: 1.75;
+  color: #0F172A;
+  font-size: 1.125rem;
+  font-weight: 450;
+  line-height: 1.85;
+  letter-spacing: -0.005em;
   word-break: break-word;
 }
 
 .sa-rich-description p {
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }
 
 .sa-rich-description p:last-child {
@@ -3668,14 +3674,16 @@ a {
 }
 
 .sa-rich-description ul {
-  margin: 10px 0 14px 20px;
+  margin: 12px 0 18px 24px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 9px;
 }
 
 .sa-rich-description li {
-  color: #1E293B;
+  color: #0F172A;
+  font-size: 1.1rem;
+  line-height: 1.78;
 }
 
 .sa-desc-collapsed {
@@ -3940,4 +3948,55 @@ a {
   .sa-body-grid {
     padding: 18px;
   }
+}
+
+
+/* =========================================================================
+   ENHANCED READABILITY TYPOGRAPHY BOOST (TOOL PROFILE & DESCRIPTION)
+   ========================================================================= */
+.sa-sub-tagline {
+  font-size: 1.06rem;
+  line-height: 1.55;
+  color: #334155;
+}
+
+.sa-section-heading h2 {
+  font-size: 1.38rem;
+  color: #0F172A;
+}
+
+.sa-desc-collapsed {
+  max-height: 520px;
+}
+
+.feature-chip-card {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  padding: 14px 16px;
+}
+
+.sa-spec-box strong {
+  font-size: 1.02rem;
+}
+
+.sa-faq-item summary {
+  font-size: 1.02rem;
+}
+
+.sa-faq-item p {
+  font-size: 0.98rem;
+  line-height: 1.72;
+  color: #1E293B;
+}
+
+.review-card-accent p,
+.usersay-quote-text {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: #0F172A;
+}
+
+.sa-plan-checklist li {
+  font-size: 0.95rem;
+  line-height: 1.55;
 }
