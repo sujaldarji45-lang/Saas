@@ -973,6 +973,62 @@ function confirmAdminDelete(productId) {
 }
 
 
+function openAdminToolDetailsModal(productId) {
+  const p = PRODUCTS.find(item => item.id === productId);
+  if (!p) return;
+  let modalEl = document.getElementById("adminToolDetailModal");
+  if (!modalEl) {
+    modalEl = document.createElement("div");
+    modalEl.id = "adminToolDetailModal";
+    modalEl.className = "modal-backdrop hidden";
+    modalEl.setAttribute("role", "dialog");
+    modalEl.setAttribute("aria-modal", "true");
+    modalEl.onclick = function (ev) { if (ev.target === modalEl) closeAdminToolDetailsModal(); };
+    document.body.appendChild(modalEl);
+  }
+  const featsHtml = (Array.isArray(p.features) && p.features.length)
+    ? `<div style="margin-top:12px;"><strong>Key Features:</strong><ul class="feature-list" style="margin-top:8px;">${p.features.map(f => `<li>${escapeHTML(f)}</li>`).join("")}</ul></div>`
+    : "";
+  modalEl.innerHTML = `
+    <div class="modal-card" style="max-width:700px;">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          ${renderLogoHTML(p, 46, "1.15rem")}
+          <div>
+            <span class="tag-pill">${escapeHTML(p.category)}</span>
+            <h2 style="margin-top:4px;">${escapeHTML(p.name)}</h2>
+            <p class="muted" style="font-size:0.82rem;">${escapeHTML(p.tagline)}</p>
+          </div>
+        </div>
+        <button class="icon-btn" onclick="closeAdminToolDetailsModal()" aria-label="Close">✕</button>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; margin-bottom:14px; font-size:0.84rem;">
+        <div class="sa-spec-box"><small>Pricing</small><strong>${escapeHTML(p.pricing)} (${escapeHTML(p.priceLabel)})</strong></div>
+        <div class="sa-spec-box"><small>Best For</small><strong>${escapeHTML(p.bestFor)}</strong></div>
+        <div class="sa-spec-box"><small>Published</small><strong>${escapeHTML(p.addedAt || "-")}</strong></div>
+      </div>
+      <div>
+        <strong style="font-size:0.9rem;">Full Work Description:</strong>
+        <div class="admin-full-desc-box mt-12">${formatRichDescriptionHTML(p.description || p.tagline)}</div>
+      </div>
+      ${featsHtml}
+      <div class="pricing-modal-footer">
+        <a href="${escapeHTML(p.website)}" target="_blank" rel="noopener" class="text-btn">${escapeHTML(p.website)} ↗</a>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeAdminToolDetailsModal(); openProductDetail('${p.id}');">Open Full Page</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="closeAdminToolDetailsModal()">Close</button>
+        </div>
+      </div>
+    </div>
+  `;
+  modalEl.classList.remove("hidden");
+}
+
+function closeAdminToolDetailsModal() {
+  const modalEl = document.getElementById("adminToolDetailModal");
+  if (modalEl) modalEl.classList.add("hidden");
+}
+
 function openAdminAuthModal() {
   document.getElementById("adminLoginForm").reset();
   document.getElementById("err-admin-email").textContent = "";
@@ -1035,9 +1091,10 @@ function renderAdminPanel() {
               <td><span class="tag-pill">${escapeHTML(p.category)}</span></td>
               <td><span class="price-badge">${escapeHTML(p.pricing)}</span><br><small class="muted">${escapeHTML(p.priceLabel)}</small></td>
               <td><a href="${escapeHTML(p.website)}" target="_blank" rel="noopener" class="text-btn">${escapeHTML(p.website)} ↗</a></td>
-              <td style="max-width:300px;">
+              <td style="max-width:260px;">
                 <div style="font-weight:600; font-size:0.82rem;">${escapeHTML(p.tagline)}</div>
-                <div class="muted" style="font-size:0.78rem; margin-top:3px;">${escapeHTML(p.description)}</div>
+                <div class="admin-desc-compact">${escapeHTML(String(p.description || "").slice(0, 95))}${String(p.description || "").length > 95 ? "..." : ""}</div>
+                <button type="button" class="admin-more-link" onclick="openAdminToolDetailsModal('${p.id}')">More ›</button>
               </td>
               <td><small class="muted">${escapeHTML(p.addedAt)}</small></td>
               <td>
@@ -2014,8 +2071,8 @@ function renderSubmitPricingPlans() {
           <option value="One-time" ${pl.cycle === "One-time" ? "selected" : ""}>One-time</option>
         </select>
         ${submitPricingPlans.length > 1
-        ? `<button type="button" class="icon-btn" style="width:34px;height:34px;color:#EF4444;" onclick="removeSubmitPricingPlan(${idx})" title="Remove Plan">✕</button>`
-        : `<span style="width:34px;"></span>`}
+      ? `<button type="button" class="icon-btn" style="width:34px;height:34px;color:#EF4444;" onclick="removeSubmitPricingPlan(${idx})" title="Remove Plan">✕</button>`
+      : `<span style="width:34px;"></span>`}
       </div>
       <input
         type="text"
