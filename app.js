@@ -1,13 +1,35 @@
 // =========================================================================
-// 1. ADMIN CONFIGURATION (APNA AUTHORIZED GMAIL ID YAHAN SET KAREIN)
+// 1. FIREBASE AUTH & EMAILJS CONFIGURATION (ZERO HARDCODED CREDENTIALS)
 // =========================================================================
-// =========================================================================
-// ADMIN CREDENTIALS (APNA EMAIL ID AUR PASSWORD YAHAN SET KAREIN)
-// =========================================================================
-const ADMIN_CREDENTIALS = {
-  email: "admin@techhub.com",
-  password: "Admin@123"
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBfuerIaa_BEZHRHCjwj0BIo3g0gQLQH9I",
+  authDomain: "online-tool-provide.firebaseapp.com",
+  databaseURL: "https://online-tool-provide-default-rtdb.firebaseio.com",
+  projectId: "online-tool-provide",
+  storageBucket: "online-tool-provide.firebasestorage.app",
+  messagingSenderId: "267135737058",
+  appId: "1:267135737058:web:9236469016c6592bc712bb",
+  measurementId: "G-92EXF8P3ZD"
 };
+
+if (typeof firebase !== "undefined" && !firebase.apps.length) {
+  firebase.initializeApp(FIREBASE_CONFIG);
+}
+
+const EMAILJS_CONFIG = {
+  publicKey: "RuX5M0ZSZP5g_PkKr",
+  serviceId: "service_wskuz6i",
+  templateId: "template_90v66pb"
+};
+
+if (typeof emailjs !== "undefined") {
+  emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey });
+}
+
+let pendingAdminOtpHash = null;
+let pendingAdminOtpExpiry = 0;
+let pendingAdminOtpAttempts = 0;
+let isAdminOtpVerified = false;
 
 const CATEGORY_META = {
   "AI Tools": {
@@ -276,8 +298,6 @@ let uploadedGalleryImages = [];
 let lightboxImagesList = [];
 let lightboxCurrentIdx = 0;
 
-
-
 function loadProducts() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_PRODUCTS);
@@ -306,13 +326,7 @@ function saveProducts() {
   pushProductsToCloud();
 }
 
-// =========================================================================
-// SHARED CLOUD CATALOG SYNC VIA FIREBASE REALTIME DATABASE (ALL VISITORS)
-// =========================================================================
-// Apna Firebase Realtime Database URL yahan daalein (trailing slash ke bina):
-// Example: const FIREBASE_DB_URL = "https://techhub-12345-default-rtdb.firebaseio.com";
 const FIREBASE_DB_URL = "https://online-tool-provide-default-rtdb.firebaseio.com";
-
 
 function compressImageDataUrl(dataUrl, maxDim = 220, quality = 0.82) {
   return new Promise((resolve) => {
@@ -372,25 +386,6 @@ function compressImageDataUrl(dataUrl, maxDim = 220, quality = 0.82) {
   });
 }
 
-function getFirebaseProductsEndpoint() {
-  const base = (FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
-  if (!base) return "";
-  return `${base}/products.json`;
-}
-
-function getFirebasePayloadProducts() {
-  return PRODUCTS.map(p => {
-    const copy = { ...p };
-    if (copy.logoUrl && copy.logoUrl.startsWith("data:") && copy.logoUrl.length > 220000) {
-      copy.logoUrl = "";
-    }
-    if (Array.isArray(copy.images)) {
-      copy.images = copy.images.filter(img => !img.startsWith("data:") || img.length <= 220000).slice(0, 2);
-    }
-    return copy;
-  });
-}
-
 function getFirebaseSubmissionsEndpoint() {
   const base = (FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
   if (!base) return "";
@@ -426,7 +421,17 @@ function getDeletedProductIds() {
   }
 }
 
-function addDeletedProductId(productId) {
+async function getAdminAuthQueryParam() {
+  try {
+    if (typeof firebase !== "undefined" && firebase.auth().currentUser) {
+      const token = await firebase.auth().currentUser.getIdToken();
+      if (token) return `?auth=${encodeURIComponent(token)}`;
+    }
+  } catch (e) { }
+  return "";
+}
+
+async function addDeletedProductId(productId) {
   if (!productId) return;
   const set = getDeletedProductIds();
   set.add(productId);
@@ -435,7 +440,8 @@ function addDeletedProductId(productId) {
   } catch (e) { }
   const delEndpoint = getFirebaseDeletedIdsEndpoint();
   if (delEndpoint) {
-    fetch(`${baseSafe()}/deletedIds/${encodeURIComponent(productId)}.json`, {
+    const authQ = await getAdminAuthQueryParam();
+    fetch(`${baseSafe()}/deletedIds/${encodeURIComponent(productId)}.json${authQ}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(true)
@@ -548,6 +554,7 @@ async function deleteToolFromCloud(productId, productName = "") {
   const base = (FIREBASE_DB_URL || "").trim().replace(/\/+$/, "");
   if (!base || !productId) return false;
   try {
+    const authQ = await getAdminAuthQueryParam();
     const subEndpoint = `${base}/submissions.json`;
     const res = await fetch(subEndpoint, { cache: "no-store" });
     if (!res.ok) return false;
@@ -561,10 +568,14 @@ async function deleteToolFromCloud(productId, productName = "") {
       .map(([key]) => key);
 
     for (const key of matchingKeys) {
-      await fetch(`${base}/submissions/${encodeURIComponent(key)}.json`, {
+      const delRes = await fetch(`${base}/submissions/${encodeURIComponent(key)}.json${authQ}`, {
         method: "DELETE"
       });
+      if (!delRes.ok) return false;
     }
+    await fetch(`${base}/toolLogos/${encodeURIComponent(productId)}.json${authQ}`, {
+      method: "DELETE"
+    }).catch(() => { });
     return true;
   } catch (err) {
     return false;
@@ -589,6 +600,8 @@ function saveFavorites() {
 
 function getAdminSession() {
   try {
+    if (!isAdminOtpVerified) return null;
+    if (typeof firebase !== "undefined" && !firebase.auth().currentUser) return null;
     const raw = sessionStorage.getItem(STORAGE_KEY_ADMIN_SESSION);
     return raw ? JSON.parse(raw) : null;
   } catch (e) {
@@ -597,12 +610,19 @@ function getAdminSession() {
 }
 
 function setAdminSession(email) {
+  isAdminOtpVerified = true;
   sessionStorage.setItem(STORAGE_KEY_ADMIN_SESSION, JSON.stringify({ email, verifiedAt: Date.now() }));
   updateAdminHeaderUI();
 }
 
 function clearAdminSession() {
+  isAdminOtpVerified = false;
+  pendingAdminOtpHash = null;
+  pendingAdminOtpExpiry = 0;
   sessionStorage.removeItem(STORAGE_KEY_ADMIN_SESSION);
+  if (typeof firebase !== "undefined" && firebase.auth().currentUser) {
+    firebase.auth().signOut().catch(() => { });
+  }
   updateAdminHeaderUI();
 }
 
@@ -675,7 +695,6 @@ function getInitialRoute() {
   return "home";
 }
 
-// INITIALIZE APP
 document.addEventListener("DOMContentLoaded", () => {
   updateAdminHeaderUI();
   refreshAllViews();
@@ -774,10 +793,8 @@ function updateAdminHeaderUI() {
   }
 }
 
-// NAVIGATION ROUTER
 function switchView(routeName, opts = {}) {
   const { scroll = true, syncHash = true } = opts;
-  // Guard Admin View
   if (routeName === "admin" && !getAdminSession()) {
     openAdminAuthModal();
     return;
@@ -827,8 +844,52 @@ function setupNavigation() {
 }
 
 // =========================================================================
-// 2. ADMIN LOGIN WITH AUTHORIZED GMAIL + OTP VERIFICATION
+// 2. ADMIN LOGIN WITH FIREBASE AUTH + REAL EMAIL OTP VERIFICATION
 // =========================================================================
+async function sha256HexAdmin(text) {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .map(b => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+function generateSixDigitAdminOtp() {
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  return String(100000 + (arr[0] % 900000));
+}
+
+function resetAdminModalToStep1() {
+  pendingAdminOtpHash = null;
+  pendingAdminOtpExpiry = 0;
+  pendingAdminOtpAttempts = 0;
+
+  const loginForm = document.getElementById("adminLoginForm");
+  const otpForm = document.getElementById("adminOtpForm");
+  const subtitle = document.getElementById("adminAuthSubtitle");
+
+  if (loginForm) {
+    loginForm.reset();
+    loginForm.classList.remove("hidden");
+  }
+  if (otpForm) {
+    otpForm.reset();
+    otpForm.classList.add("hidden");
+  }
+  if (subtitle) {
+    subtitle.textContent = "Step 1: Sign in with your registered Admin Email & Password";
+  }
+
+  ["err-admin-email", "err-admin-password", "err-admin-otp"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = "";
+  });
+  ["adminEmailInput", "adminPasswordInput", "adminOtpInput"].forEach(id => {
+    document.getElementById(id)?.classList.remove("invalid");
+  });
+}
+
 function setupAdminAuthModal() {
   const openBtns = ["adminHeaderBtn", "footerAdminLink"];
   openBtns.forEach(id => {
@@ -848,45 +909,160 @@ function setupAdminAuthModal() {
 
   document.getElementById("closeAdminModalBtn").addEventListener("click", closeAdminAuthModal);
 
-  // Admin Email ID + Password Login
-  document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+  const backBtn = document.getElementById("adminBackToStep1Btn");
+  if (backBtn) {
+    backBtn.addEventListener("click", () => {
+      if (typeof firebase !== "undefined" && firebase.auth().currentUser) {
+        firebase.auth().signOut().catch(() => { });
+      }
+      resetAdminModalToStep1();
+    });
+  }
+
+  document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const emailInput = document.getElementById("adminEmailInput");
     const passInput = document.getElementById("adminPasswordInput");
     const errEmail = document.getElementById("err-admin-email");
     const errPass = document.getElementById("err-admin-password");
+    const submitBtn = document.getElementById("adminLoginSubmitBtn");
 
     errEmail.textContent = "";
     errPass.textContent = "";
     emailInput.classList.remove("invalid");
     passInput.classList.remove("invalid");
 
-    const enteredEmail = emailInput.value.trim().toLowerCase();
+    const enteredEmail = emailInput.value.trim();
     const enteredPass = passInput.value;
 
-    const validEmail = ADMIN_CREDENTIALS.email.trim().toLowerCase();
-    const validPass = ADMIN_CREDENTIALS.password;
-
-    if (!enteredEmail || enteredEmail !== validEmail) {
+    if (!enteredEmail || !enteredEmail.includes("@")) {
       emailInput.classList.add("invalid");
-      errEmail.textContent = "Invalid Admin Email ID.";
+      errEmail.textContent = "Please enter a valid Admin Email ID.";
       return;
     }
 
-    if (!enteredPass || enteredPass !== validPass) {
+    if (!enteredPass) {
       passInput.classList.add("invalid");
-      errPass.textContent = "Incorrect Admin Password.";
+      errPass.textContent = "Please enter your Admin Password.";
       return;
     }
 
-    setAdminSession(validEmail);
-    closeAdminAuthModal();
-    renderAdminPanel();
-    switchView("admin");
-    showToast("✅ Admin Login Successful!");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Verifying & Sending OTP...";
+
+    try {
+      await firebase.auth().signInWithEmailAndPassword(enteredEmail, enteredPass);
+      passInput.value = "";
+
+      const otpCode = generateSixDigitAdminOtp();
+      pendingAdminOtpHash = await sha256HexAdmin(otpCode);
+      pendingAdminOtpExpiry = Date.now() + 5 * 60 * 1000;
+      pendingAdminOtpAttempts = 0;
+
+      await emailjs.send(
+        EMAILJS_CONFIG.serviceId,
+        EMAILJS_CONFIG.templateId,
+        {
+          to_email: enteredEmail,
+          email: enteredEmail,
+          passcode: otpCode,
+          time: "5"
+        },
+        {
+          publicKey: EMAILJS_CONFIG.publicKey
+        }
+      );
+
+      document.getElementById("adminLoginForm").classList.add("hidden");
+      document.getElementById("adminOtpForm").classList.remove("hidden");
+      const targetEmailEl = document.getElementById("otpTargetEmailText");
+      if (targetEmailEl) targetEmailEl.textContent = enteredEmail;
+      const subtitle = document.getElementById("adminAuthSubtitle");
+      if (subtitle) subtitle.textContent = "Step 2: Enter the 6-digit OTP sent to your inbox";
+      document.getElementById("adminOtpInput")?.focus();
+      showToast("📩 6-digit OTP sent!");
+    } catch (err) {
+      console.error("Admin verification error:", err);
+      isAdminOtpVerified = false;
+      if (typeof firebase !== "undefined" && firebase.auth().currentUser) {
+        await firebase.auth().signOut().catch(() => { });
+      }
+      passInput.classList.add("invalid");
+      const detailMsg = err?.code
+        ? `Firebase Auth (${err.code}): ${err.message || "Check email/password"}`
+        : (err?.text || err?.message || "Invalid Admin Email/Password or OTP delivery failed.");
+      errPass.textContent = detailMsg;
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Verify & Send OTP 📩";
+    }
   });
 
-  // Admin Logout & Direct Add
+  const otpForm = document.getElementById("adminOtpForm");
+  if (otpForm) {
+    otpForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const otpInput = document.getElementById("adminOtpInput");
+      const errOtp = document.getElementById("err-admin-otp");
+      const verifyBtn = document.getElementById("adminVerifyOtpBtn");
+
+      errOtp.textContent = "";
+      otpInput.classList.remove("invalid");
+
+      const currentUser = typeof firebase !== "undefined" ? firebase.auth().currentUser : null;
+      if (!currentUser) {
+        resetAdminModalToStep1();
+        showToast("Session expired. Please sign in again.");
+        return;
+      }
+
+      const enteredOtp = otpInput.value.trim();
+      if (!/^[0-9]{6}$/.test(enteredOtp)) {
+        otpInput.classList.add("invalid");
+        errOtp.textContent = "Please enter the 6-digit numeric OTP.";
+        return;
+      }
+
+      if (!pendingAdminOtpHash || Date.now() > pendingAdminOtpExpiry) {
+        await firebase.auth().signOut().catch(() => { });
+        resetAdminModalToStep1();
+        showToast("OTP expired. Please sign in again.");
+        return;
+      }
+
+      pendingAdminOtpAttempts += 1;
+      if (pendingAdminOtpAttempts > 3) {
+        await firebase.auth().signOut().catch(() => { });
+        resetAdminModalToStep1();
+        showToast("Too many wrong OTP attempts. Locked.");
+        return;
+      }
+
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = "Checking OTP...";
+
+      try {
+        const enteredHash = await sha256HexAdmin(enteredOtp);
+        if (enteredHash !== pendingAdminOtpHash) {
+          otpInput.classList.add("invalid");
+          errOtp.textContent = `Incorrect OTP (${3 - pendingAdminOtpAttempts} attempt(s) left).`;
+          return;
+        }
+
+        pendingAdminOtpHash = null;
+        pendingAdminOtpExpiry = 0;
+        setAdminSession(currentUser.email || "Admin");
+        closeAdminAuthModal();
+        renderAdminPanel();
+        switchView("admin");
+        showToast("✅ Admin Verified & Unlocked!");
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = "Verify OTP & Unlock Admin Panel 🔓";
+      }
+    });
+  }
+
   document.getElementById("adminLogoutBtn").addEventListener("click", () => {
     clearAdminSession();
     switchView("home");
@@ -972,7 +1148,6 @@ function confirmAdminDelete(productId) {
   }
 }
 
-
 function openAdminToolDetailsModal(productId) {
   const p = PRODUCTS.find(item => item.id === productId);
   if (!p) return;
@@ -1030,11 +1205,7 @@ function closeAdminToolDetailsModal() {
 }
 
 function openAdminAuthModal() {
-  document.getElementById("adminLoginForm").reset();
-  document.getElementById("err-admin-email").textContent = "";
-  document.getElementById("err-admin-password").textContent = "";
-  document.getElementById("adminEmailInput").classList.remove("invalid");
-  document.getElementById("adminPasswordInput").classList.remove("invalid");
+  resetAdminModalToStep1();
   document.getElementById("adminAuthModal").classList.remove("hidden");
 }
 
@@ -1058,7 +1229,6 @@ function renderAdminPanel() {
   document.getElementById("adminTotalCatalogCount").textContent = PRODUCTS.length;
   document.getElementById("adminCategoryCount").textContent = realCats.length;
 
-  // Visitor Published Tools Table
   const visitorWrap = document.getElementById("adminVisitorTableWrap");
   if (!visitorTools.length) {
     visitorWrap.innerHTML = `<p class="muted" style="padding:12px 0;">Abhi tak kisi visitor ne koi naya tool publish nahi kiya hai. Jab koi visitor "+ Submit Your Tool" se publish karega, uski poori details yahan dikhengi.</p>`;
@@ -1110,7 +1280,6 @@ function renderAdminPanel() {
     `;
   }
 
-  // Populate Category Filter Dropdown in All Live Tools Manager
   const catSelect = document.getElementById("adminLiveCategoryFilter");
   const currentCatVal = catSelect.value || "ALL";
   catSelect.innerHTML = `<option value="ALL">All Categories (${PRODUCTS.length})</option>` +
@@ -1120,6 +1289,11 @@ function renderAdminPanel() {
 }
 
 async function adminDeleteProduct(productId) {
+  if (!getAdminSession()) {
+    showToast("Unauthorized: Complete Admin Email + Password + OTP verification first.");
+    openAdminAuthModal();
+    return;
+  }
   const target = PRODUCTS.find(p => p.id === productId);
   if (!target) return;
   addDeletedProductId(productId);
@@ -1226,7 +1400,6 @@ function createProductCardHTML(p) {
   `;
 }
 
-// CLEAN SAVED TOOLS VIEW (ONLY USER'S SAVED FAVORITES — NO VISITOR SUBMISSIONS SHOWN HERE)
 function renderSavedToolsView() {
   const favProducts = PRODUCTS.filter(p => favoriteIds.includes(p.id));
   document.getElementById("kpiFavorites").textContent = favProducts.length;
@@ -1494,7 +1667,6 @@ function renderProductDetail(productId) {
   const billingSummary = p.billingInfo || p.priceLabel || p.pricing || "Yearly, Monthly";
   const platformsText = p.platforms || "Web Browser, Windows, macOS, Mobile";
   const integrationsText = p.integrations || "REST API, Cloud Export, Team Workspaces";
-  const planCards = getToolPricingCardsData(p);
   const faqsList = getToolFaqsData(p, devName, billingSummary);
   const descRaw = String(p.description || p.tagline || "");
   const isLongDesc = descRaw.length > 1400;
@@ -1517,7 +1689,6 @@ function renderProductDetail(productId) {
     <button class="btn btn-outline btn-sm" style="margin-bottom:16px;" onclick="switchView('directory')">← Back to Directory</button>
 
     <div class="sa-profile-shell">
-      <!-- TOP ARCSITE / SAAS ADVISER PROFILE HEADER -->
       <div class="sa-profile-top">
         <div class="sa-header-flex">
           <div class="sa-brand-block">
@@ -1550,7 +1721,6 @@ function renderProductDetail(productId) {
         </div>
       </div>
 
-      <!-- STICKY 9-TAB SAAS ADVISER NAVIGATION BAR -->
       <nav class="sa-tabs-bar" aria-label="Product Profile Sections">
         ${navTabs.map(t => `
           <button
@@ -1562,10 +1732,8 @@ function renderProductDetail(productId) {
         `).join("")}
       </nav>
 
-      <!-- MAIN 2-COLUMN PROFILE BODY -->
       <div class="sa-body-grid">
         <div class="sa-main-column">
-          <!-- 1. ABOUT COMPANY & FULL DESCRIPTION (UP TO 40,000 CHARS) -->
           <section id="sa-sec-description" class="sa-section-card">
             <div class="sa-section-heading">
               <h2>About ${escapeHTML(p.name)} &amp; Overview</h2>
@@ -1581,7 +1749,6 @@ function renderProductDetail(productId) {
             ` : ""}
           </section>
 
-          <!-- 3. KEY FEATURES -->
           <section id="sa-sec-features" class="sa-section-card">
             <div class="sa-section-heading">
               <h2>Key Features of ${escapeHTML(p.name)}</h2>
@@ -1597,7 +1764,6 @@ function renderProductDetail(productId) {
             </div>
           </section>
 
-          <!-- 4. KEY SPECIFICATION -->
           <section id="sa-sec-specs" class="sa-section-card">
             <div class="sa-section-heading">
               <h2>Key Specification</h2>
@@ -1627,7 +1793,6 @@ function renderProductDetail(productId) {
             </div>
           </section>
 
-          <!-- 5. COMPANY DETAILS -->
           <section id="sa-sec-company" class="sa-section-card">
             <div class="sa-section-heading">
               <h2>Company Details</h2>
@@ -1652,7 +1817,6 @@ function renderProductDetail(productId) {
             </div>
           </section>
 
-          <!-- 6. IMAGES ABOUT TOOL (UP TO 5 VISITOR IMAGES) -->
           <section id="toolImagesAboutSection" class="sa-section-card">
             <div class="sa-section-heading">
               <h2>Images &amp; Screenshots of ${escapeHTML(p.name)}</h2>
@@ -1674,7 +1838,6 @@ function renderProductDetail(productId) {
             `}
           </section>
 
-          <!-- 7. USER REVIEWS & WRITE A REVIEW -->
           <section id="sa-sec-reviews" class="sa-section-card">
             <div class="sa-section-heading">
               <h2>User Reviews (${reviews.length})</h2>
@@ -1727,7 +1890,6 @@ function renderProductDetail(productId) {
             </div>
           </section>
 
-          <!-- 8. SIMILAR TOOLS / ALTERNATIVES -->
           <section id="sa-sec-alternative" class="sa-section-card">
             <div class="sa-section-heading">
               <h2>Top Alternatives to ${escapeHTML(p.name)} (${alts.length})</h2>
@@ -1740,7 +1902,6 @@ function renderProductDetail(productId) {
             ` : `<p class="muted">No other alternatives listed in ${escapeHTML(p.category)} yet.</p>`}
           </section>
 
-          <!-- 9. FAQs -->
           <section id="sa-sec-faqs" class="sa-section-card">
             <div class="sa-section-heading">
               <h2>Frequently Asked Questions (FAQs)</h2>
@@ -1759,7 +1920,6 @@ function renderProductDetail(productId) {
           </section>
         </div>
 
-        <!-- RIGHT STICKY G2 + SAAS ADVISER NAVIGATION SIDEBAR -->
         <aside class="sa-right-sidebar">
           <div class="g2-jump-card">
             <small class="info-box-label" style="padding:2px 4px;">Quick Section Jump</small>
@@ -1786,31 +1946,6 @@ function renderProductDetail(productId) {
       </div>
     </div>
   `;
-}
-
-function cycleReviewSlide(dir) {
-  const p = PRODUCTS.find(item => item.id === selectedDetailId) || PRODUCTS[0];
-  const len = (p.reviews || []).length;
-  if (len <= 1) return;
-  activeReviewSlideIdx = (activeReviewSlideIdx + dir + len) % len;
-  renderProductDetail(selectedDetailId);
-}
-
-function setDetailTab(tab) {
-  selectedDetailTab = tab;
-  const map = {
-    overview: "sa-sec-description",
-    pricing: "sa-sec-pricing",
-    features: "sa-sec-features",
-    specs: "sa-sec-specs",
-    company: "sa-sec-company",
-    description: "sa-sec-description",
-    alternatives: "sa-sec-alternative",
-    alternative: "sa-sec-alternative",
-    reviews: "sa-sec-reviews",
-    faqs: "sa-sec-faqs"
-  };
-  scrollToProfileSection(map[tab] || "sa-sec-description", tab);
 }
 
 function submitReview(e, productId) {
@@ -2358,7 +2493,6 @@ function syncStep3And4Previews() {
   const developer = (document.getElementById("s3Developer")?.value || "").trim() || "Community Creator";
   const finalLogo = uploadedLogoDataUrl || (document.getElementById("s1LogoUrl")?.value || "").trim();
 
-  // Step 3 preview sync
   const s3Thumb = document.getElementById("s3LogoThumbWrap");
   const s3Status = document.getElementById("s3LogoStatusText");
   if (s3Thumb) {
@@ -2380,7 +2514,6 @@ function syncStep3And4Previews() {
     `).join("") || `<small class="muted">No extra images added yet (up to 5 allowed).</small>`;
   }
 
-  // Step 4 review card sync
   const revBox = document.getElementById("submitReviewSummaryBox");
   if (revBox) {
     const logoHtml = finalLogo
@@ -2940,7 +3073,7 @@ function handleVisitorProductSubmit(e) {
     category,
     pricing,
     priceLabel,
-    pricingPlans: cleanedPlans,
+    pricingPlans: [],
     rating: 5.0,
     isUserSubmitted: true,
     addedAt: nowStr,
@@ -2999,7 +3132,6 @@ function showToast(msg) {
   toast.classList.add("show");
   setTimeout(() => toast.classList.remove("show"), 2800);
 }
-
 
 // =========================================================================
 // 6. SAAS ADVISER BLOG SECTION
@@ -3265,7 +3397,6 @@ function openBlogArticle(articleId) {
 function closeBlogReader() {
   document.getElementById("blogReaderModal")?.classList.add("hidden");
 }
-
 
 function openToolPricingModal(productId) {
   const p = PRODUCTS.find(item => item.id === productId) || PRODUCTS.find(item => item.id === selectedDetailId) || PRODUCTS[0];
