@@ -626,14 +626,525 @@ function clearAdminSession() {
   updateAdminHeaderUI();
 }
 
+
+// =========================================================================
+// ADMIN-MANAGED PRODUCT CATEGORIES (3-ROW MATRIX, FILTERS & SUBMIT PICKER)
+// =========================================================================
+const STORAGE_KEY_ADMIN_CATEGORIES = "toolspace_admin_categories_v1";
+const STORAGE_KEY_DELETED_CATEGORIES = "toolspace_deleted_categories_v1";
+const DEFAULT_ADMIN_CATEGORIES = [
+  "AI Tools",
+  "Productivity",
+  "Design",
+  "Developer Tools",
+  "SaaS",
+  "Marketing",
+  "Mobile Apps"
+];
+
+let ADMIN_CATEGORIES = loadAdminCategories();
+let categoryMatrixSearchQuery = "";
+
+function getFirebaseCategoriesEndpoint() {
+  const base = baseSafe();
+  if (!base) return "";
+  return `${base}/adminCategories.json`;
+}
+
+function getFirebaseDeletedCategoriesEndpoint() {
+  const base = baseSafe();
+  if (!base) return "";
+  return `${base}/deletedCategories.json`;
+}
+
+function loadDeletedCategorySet() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_DELETED_CATEGORIES);
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(arr) ? arr.map(x => String(x || "").trim().toLowerCase()).filter(Boolean) : []);
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function saveDeletedCategorySet(setObj) {
+  try {
+    localStorage.setItem(STORAGE_KEY_DELETED_CATEGORIES, JSON.stringify([...setObj]));
+  } catch (e) { }
+}
+
+function loadAdminCategories() {
+  const deletedSet = loadDeletedCategorySet();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_ADMIN_CATEGORIES);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const cleaned = [];
+        const seen = new Set();
+        parsed.forEach(item => {
+          const name = String(item || "").trim();
+          const key = name.toLowerCase();
+          if (name && !seen.has(key) && !deletedSet.has(key)) {
+            seen.add(key);
+            cleaned.push(name);
+          }
+        });
+        return cleaned;
+      }
+    }
+  } catch (e) { }
+  return DEFAULT_ADMIN_CATEGORIES.filter(name => !deletedSet.has(name.toLowerCase()));
+}
+
+function saveAdminCategoriesLocal() {
+  try {
+    localStorage.setItem(STORAGE_KEY_ADMIN_CATEGORIES, JSON.stringify(ADMIN_CATEGORIES));
+  } catch (e) { }
+}
+
+async function syncCategoriesFromCloud() {
+  const ep = getFirebaseCategoriesEndpoint();
+  const delEp = getFirebaseDeletedCategoriesEndpoint();
+  if (!ep) return;
+  try {
+    const [res, delRes] = await Promise.all([
+      fetch(ep, { cache: "no-store" }),
+      delEp ? fetch(delEp, { cache: "no-store" }).catch(() => null) : Promise.resolve(null)
+    ]);
+    if (!res.ok) return;
+    const cloudData = await res.json().catch(() => null);
+    const cloudDel = (delRes && delRes.ok) ? await delRes.json().catch(() => null) : null;
+
+    const deletedSet = loadDeletedCategorySet();
+    if (cloudDel && typeof cloudDel === "object") {
+      Object.entries(cloudDel).forEach(([k, v]) => {
+        if (v) deletedSet.add(decodeURIComponent(String(k || "")).toLowerCase());
+      });
+    }
+    saveDeletedCategorySet(deletedSet);
+
+    if (cloudData && typeof cloudData === "object") {
+      const merged = [];
+      const seen = new Set();
+      Object.values(cloudData).forEach(entry => {
+        const name = typeof entry === "string"
+          ? entry.trim()
+          : (entry && typeof entry === "object" ? String(entry.name || "").trim() : "");
+        const key = name.toLowerCase();
+        if (name && !seen.has(key) && !deletedSet.has(key)) {
+          seen.add(key);
+          merged.push(name);
+        }
+      });
+      ADMIN_CATEGORIES = merged;
+      saveAdminCategoriesLocal();
+      refreshAllViews();
+      renderCategoriesMatrixView();
+    }
+  } catch (e) { }
+}
+
+async function pushCategoryToCloud(categoryName) {
+  const ep = getFirebaseCategoriesEndpoint();
+  const base = baseSafe();
+  const cleanName = String(categoryName || "").trim();
+  if (!ep || !cleanName) return false;
+  try {
+    const authQ = await getAdminAuthQueryParam();
+    const catKey = encodeURIComponent(cleanName.toLowerCase());
+    if (base) {
+      await fetch(`${base}/deletedCategories/${catKey}.json${authQ}`, {
+        method: "DELETE"
+      }).catch(() => { });
+    }
+    const res = await fetch(`${ep}${authQ}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: cleanName,
+        createdAt: new Date().toISOString()
+      })
+    });
+    return Boolean(res && res.ok);
+  } catch (e) {
+    return false;
+  }
+}
+
+async function removeCategoryFromCloud(categoryName) {
+  const ep = getFirebaseCategoriesEndpoint();
+  const base = baseSafe();
+  const targetLower = String(categoryName || "").trim().toLowerCase();
+  if (!ep || !targetLower) return false;
+  try {
+    const authQ = await getAdminAuthQueryParam();
+    const catKey = encodeURIComponent(targetLower);
+    if (base) {
+      await fetch(`${base}/deletedCategories/${catKey}.json${authQ}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(true)
+      }).catch(() => { });
+    }
+    const res = await fetch(ep, { cache: "no-store" });
+    if (!res.ok) return false;
+    const raw = await res.json().catch(() => null);
+    if (!raw || typeof raw !== "object") return true;
+
+    for (const [key, val] of Object.entries(raw)) {
+      const itemName = typeof val === "string"
+        ? val.trim()
+        : (val && typeof val === "object" ? String(val.name || "").trim() : "");
+      if (itemName.toLowerCase() === targetLower) {
+        const delRes = await fetch(`${base}/adminCategories/${encodeURIComponent(key)}.json${authQ}`, {
+          method: "DELETE"
+        });
+        if (!delRes.ok) return false;
+      }
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function getManagedCategoryNames() {
+  return [...ADMIN_CATEGORIES];
+}
+
+function ensureCategoriesMatrixViewExists() {
+  let viewEl = document.getElementById("view-categories");
+  if (!viewEl) {
+    const mainEl = document.querySelector("main.container") || document.querySelector("main") || document.body;
+    viewEl = document.createElement("section");
+    viewEl.id = "view-categories";
+    viewEl.className = "view";
+    const adminView = document.getElementById("view-admin");
+    if (adminView && adminView.parentNode) {
+      adminView.parentNode.insertBefore(viewEl, adminView);
+    } else if (mainEl) {
+      mainEl.appendChild(viewEl);
+    }
+  }
+  return viewEl;
+}
+
+function ensureNavCategoriesButtonExists() {
+  const navLinks = document.getElementById("navLinks");
+  if (!navLinks) return;
+  let btn = navLinks.querySelector('[data-route="categories"]');
+  if (!btn) {
+    btn = document.createElement("a");
+    btn.href = "#categories";
+    btn.className = "nav-link";
+    btn.dataset.route = "categories";
+    btn.innerHTML = `Categories <span class="badge-pill" id="navCategoriesCount">${ADMIN_CATEGORIES.length}</span>`;
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      renderCategoriesMatrixView();
+      switchView("categories");
+    });
+    const blogLink = navLinks.querySelector('[data-route="blog"]');
+    if (blogLink && blogLink.parentNode === navLinks) {
+      blogLink.insertAdjacentElement("afterend", btn);
+    } else {
+      navLinks.appendChild(btn);
+    }
+  }
+}
+
+function renderCategoriesMatrixView() {
+  const viewEl = ensureCategoriesMatrixViewExists();
+  const countsMap = {};
+  PRODUCTS.forEach(p => {
+    countsMap[p.category] = (countsMap[p.category] || 0) + 1;
+  });
+
+  const q = String(categoryMatrixSearchQuery || "").trim().toLowerCase();
+  const filteredCats = ADMIN_CATEGORIES.filter(catName =>
+    !q || catName.toLowerCase().includes(q)
+  );
+
+  // 3-row matrix layout: 3 category cards per row across rows
+  const rows = [];
+  for (let i = 0; i < filteredCats.length; i += 3) {
+    rows.push(filteredCats.slice(i, i + 3));
+  }
+
+  const rowsHtml = rows.length
+    ? rows.map((rowItems, rIdx) => `
+      <div class="cat-matrix-row" data-row-index="${rIdx}">
+        ${rowItems.map(catName => {
+          const meta = getCatMeta(catName);
+          const count = countsMap[catName] || 0;
+          return `
+            <div class="pop-cat-card" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px;" onclick="filterDirectoryByCategory('${escapeHTML(catName)}')">
+              <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+                <div class="cat-svg-box" style="background:${meta.bg}; color:${meta.color}; flex-shrink:0;">${meta.svg}</div>
+                <div style="min-width:0;">
+                  <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(catName)}</strong>
+                  <small>${count} listed ${count === 1 ? "product" : "products"}</small>
+                </div>
+              </div>
+              <span style="color:#64748B; font-weight:700;">›</span>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `).join("")
+    : `<div class="card-box" style="text-align:center; padding:28px;">
+        <p class="muted">Koi category nahi mili. Admin Panel se nayi category add karein.</p>
+      </div>`;
+
+  viewEl.innerHTML = `
+    <div class="card-box" style="margin-bottom:18px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <span class="tag-pill">Admin Managed Catalog</span>
+          <h1 style="margin-top:6px;">Product Categories (${ADMIN_CATEGORIES.length})</h1>
+          <p class="muted" style="font-size:0.88rem;">Admin panel se add ki gayi categories yahan 3-column rows mein dikhti hain. Kisi bhi category par click karke tools filter karein.</p>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <input
+            type="text"
+            id="categoriesMatrixSearchInput"
+            class="input"
+            style="min-width:220px;"
+            placeholder="Search categories..."
+            value="${escapeHTML(categoryMatrixSearchQuery)}"
+          />
+          <button type="button" class="btn btn-outline btn-sm" onclick="switchView('directory')">All Products →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="categoriesThreeRowMatrixContainer">
+      ${rowsHtml}
+    </div>
+  `;
+
+  const searchInp = document.getElementById("categoriesMatrixSearchInput");
+  if (searchInp) {
+    searchInp.addEventListener("input", () => {
+      categoryMatrixSearchQuery = searchInp.value;
+      renderCategoriesMatrixView();
+    });
+  }
+}
+
+function syncCategorySelectsAndSearchablePicker() {
+  const cats = getManagedCategoryNames();
+  const s1Cat = document.getElementById("s1Category");
+  const pCat = document.getElementById("pCategory");
+
+  if (s1Cat) {
+    const prev = s1Cat.value;
+    s1Cat.innerHTML = `<option value="">Select Main Category *</option>` +
+      cats.map(c => `<option value="${escapeHTML(c)}" ${prev === c ? "selected" : ""}>${escapeHTML(c)}</option>`).join("");
+  }
+
+  if (pCat) {
+    const prevP = pCat.value;
+    pCat.innerHTML = `<option value="">Select category *</option>` +
+      cats.map(c => `<option value="${escapeHTML(c)}" ${prevP === c ? "selected" : ""}>${escapeHTML(c)}</option>`).join("");
+  }
+
+  if (s1Cat && s1Cat.parentNode && !document.getElementById("s1CategorySearchBox")) {
+    const wrapper = document.createElement("div");
+    wrapper.id = "s1CategorySearchWrapper";
+    wrapper.style.marginBottom = "8px";
+    wrapper.innerHTML = `
+      <input
+        type="text"
+        id="s1CategorySearchBox"
+        class="input"
+        placeholder="🔍 Search category before selecting..."
+        autocomplete="off"
+      />
+      <div id="s1CategorySearchResults" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;"></div>
+    `;
+    s1Cat.parentNode.insertBefore(wrapper, s1Cat);
+
+    const searchBox = document.getElementById("s1CategorySearchBox");
+    const resultsBox = document.getElementById("s1CategorySearchResults");
+
+    const renderSearchMatches = () => {
+      const q = (searchBox.value || "").trim().toLowerCase();
+      const allC = getManagedCategoryNames();
+      const matches = q
+        ? allC.filter(c => c.toLowerCase().includes(q))
+        : allC.slice(0, 8);
+
+      if (!matches.length) {
+        resultsBox.innerHTML = `<small class="muted">No matching category found.</small>`;
+        return;
+      }
+
+      resultsBox.innerHTML = matches.map(c => {
+        const isSelected = s1Cat.value === c;
+        return `<button type="button" class="btn btn-sm ${isSelected ? "btn-primary" : "btn-outline"}" data-pick-cat="${escapeHTML(c)}">${escapeHTML(c)}</button>`;
+      }).join("");
+
+      resultsBox.querySelectorAll("[data-pick-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const picked = btn.getAttribute("data-pick-cat") || "";
+          s1Cat.value = picked;
+          s1Cat.classList.remove("invalid");
+          const errEl = document.getElementById("err-s1-category");
+          if (errEl) errEl.textContent = "";
+          renderSearchMatches();
+          if (typeof syncStep3And4Previews === "function") syncStep3And4Previews();
+        });
+      });
+    };
+
+    searchBox.addEventListener("input", renderSearchMatches);
+    s1Cat.addEventListener("change", renderSearchMatches);
+    renderSearchMatches();
+  } else if (document.getElementById("s1CategorySearchBox")) {
+    document.getElementById("s1CategorySearchBox").dispatchEvent(new Event("input"));
+  }
+}
+
+function ensureAdminCategoryManagerSectionExists() {
+  const adminView = document.getElementById("view-admin");
+  if (!adminView) return null;
+  let sec = document.getElementById("adminCategoryManagerSection");
+  if (!sec) {
+    sec = document.createElement("div");
+    sec.id = "adminCategoryManagerSection";
+    sec.className = "card-box";
+    sec.style.marginTop = "20px";
+    adminView.appendChild(sec);
+  }
+  return sec;
+}
+
+function renderAdminCategoryManager() {
+  if (!getAdminSession()) return;
+  const sec = ensureAdminCategoryManagerSectionExists();
+  if (!sec) return;
+
+  const countsMap = {};
+  PRODUCTS.forEach(p => {
+    countsMap[p.category] = (countsMap[p.category] || 0) + 1;
+  });
+
+  sec.innerHTML = `
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+      <div>
+        <h3>🗂️ Manage Product Categories (Admin Only)</h3>
+        <p class="muted" style="font-size:0.82rem;">Yahan se nayi categories add ya delete karein. Turant Filters, Nav Categories (3-row grid), aur Submit Tool picker mein sync ho jaayengi.</p>
+      </div>
+      <span class="badge-pill">${ADMIN_CATEGORIES.length} Categories</span>
+    </div>
+
+    <form id="adminAddCategoryForm" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+      <input
+        type="text"
+        id="adminNewCategoryInput"
+        class="input"
+        style="flex:1; min-width:220px;"
+        placeholder="New Category Name (e.g. Video Editing, SEO Tools, Cloud Storage)"
+        required
+      />
+      <button type="submit" class="btn btn-primary">+ Add Category</button>
+    </form>
+
+    <div class="table-responsive">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Category Name</th>
+            <th>Listed Tools</th>
+            <th>Admin Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${ADMIN_CATEGORIES.length ? ADMIN_CATEGORIES.map(catName => `
+            <tr>
+              <td><strong>${escapeHTML(catName)}</strong></td>
+              <td><span class="tag-pill">${countsMap[catName] || 0} tools</span></td>
+              <td>
+                <button type="button" class="btn btn-danger btn-sm" onclick="adminDeleteCategory('${escapeHTML(catName).replace(/'/g, "\'")}')">🗑️ Delete</button>
+              </td>
+            </tr>
+          `).join("") : `
+            <tr><td colspan="3" class="muted">Koi category nahi hai. Upar se nayi category add karein.</td></tr>
+          `}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  const addForm = document.getElementById("adminAddCategoryForm");
+  if (addForm) {
+    addForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!getAdminSession()) {
+        showToast("Unauthorized: Admin login required.");
+        openAdminAuthModal();
+        return;
+      }
+      const inp = document.getElementById("adminNewCategoryInput");
+      const newCat = (inp?.value || "").trim();
+      if (newCat.length < 2) {
+        showToast("Category name kam se kam 2 characters ka hona chahiye.");
+        return;
+      }
+      if (ADMIN_CATEGORIES.some(c => c.toLowerCase() === newCat.toLowerCase())) {
+        showToast(`"${newCat}" category pehle se maujood hai.`);
+        return;
+      }
+
+      const deletedSet = loadDeletedCategorySet();
+      deletedSet.delete(newCat.toLowerCase());
+      saveDeletedCategorySet(deletedSet);
+
+      ADMIN_CATEGORIES.push(newCat);
+      saveAdminCategoriesLocal();
+      inp.value = "";
+      refreshAllViews();
+      renderCategoriesMatrixView();
+      await pushCategoryToCloud(newCat);
+      showToast(`✅ Category "${newCat}" added!`);
+    });
+  }
+}
+
+async function adminDeleteCategory(categoryName) {
+  if (!getAdminSession()) {
+    showToast("Unauthorized: Admin login required.");
+    openAdminAuthModal();
+    return;
+  }
+  const clean = String(categoryName || "").trim();
+  if (!clean) return;
+  if (!confirm(`Kya aap "${clean}" category ko delete karna chahte hain?`)) return;
+
+  const deletedSet = loadDeletedCategorySet();
+  deletedSet.add(clean.toLowerCase());
+  saveDeletedCategorySet(deletedSet);
+
+  ADMIN_CATEGORIES = ADMIN_CATEGORIES.filter(c => c.toLowerCase() !== clean.toLowerCase());
+  saveAdminCategoriesLocal();
+  refreshAllViews();
+  renderCategoriesMatrixView();
+  await removeCategoryFromCloud(clean);
+  showToast(`🗑️ Category "${clean}" removed.`);
+}
+
 function getRealCategoryCounts() {
   const counts = {};
   PRODUCTS.forEach(p => {
-    counts[p.category] = (counts[p.category] || 0) + 1;
+    if (p && p.category) {
+      counts[p.category] = (counts[p.category] || 0) + 1;
+    }
   });
-  return Object.entries(counts).map(([name, count]) => ({
+  return [...ADMIN_CATEGORIES].map(name => ({
     name,
-    count,
+    count: counts[name] || 0,
     meta: getCatMeta(name)
   }));
 }
@@ -674,7 +1185,7 @@ function loadPersistedDetailId() {
 }
 
 function getInitialRoute() {
-  const validRoutes = ["home", "submit", "overview", "directory", "detail", "compare", "adviser", "dashboard", "blog", "admin"];
+  const validRoutes = ["home", "submit", "overview", "directory", "categories", "detail", "compare", "adviser", "dashboard", "blog", "admin"];
   try {
     const hash = (window.location.hash || "").replace(/^#/, "").trim();
     if (!hash) {
@@ -706,6 +1217,10 @@ document.addEventListener("DOMContentLoaded", () => {
   setupFourStepSubmitEvents();
   setupBlogEvents();
   renderBlogView();
+  ensureNavCategoriesButtonExists();
+  renderCategoriesMatrixView();
+  syncCategoriesFromCloud();
+  syncCategorySelectsAndSearchablePicker();
 
   const initialRoute = getInitialRoute();
   if (initialRoute === "submit") {
@@ -747,9 +1262,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function refreshAllViews() {
   updateGlobalCounters();
+  ensureNavCategoriesButtonExists();
+  const navCatBadge = document.getElementById("navCategoriesCount");
+  if (navCatBadge) navCatBadge.textContent = ADMIN_CATEGORIES.length;
   renderHomeSections();
   renderDirectoryFilters();
   renderDirectory();
+  renderCategoriesMatrixView();
+  syncCategorySelectsAndSearchablePicker();
   renderCompareMatrix();
   renderSavedToolsView();
   if (getAdminSession()) renderAdminPanel();
@@ -795,6 +1315,10 @@ function updateAdminHeaderUI() {
 
 function switchView(routeName, opts = {}) {
   const { scroll = true, syncHash = true } = opts;
+  ensureNavCategoriesButtonExists();
+  if (routeName === "categories") {
+    renderCategoriesMatrixView();
+  }
   if (routeName === "admin" && !getAdminSession()) {
     openAdminAuthModal();
     return;
@@ -1286,6 +1810,7 @@ function renderAdminPanel() {
     realCats.map(c => `<option value="${escapeHTML(c.name)}" ${currentCatVal === c.name ? "selected" : ""}>${escapeHTML(c.name)} (${c.count})</option>`).join("");
 
   renderAdminLiveToolsTable();
+  renderAdminCategoryManager();
 }
 
 async function adminDeleteProduct(productId) {
@@ -2375,9 +2900,9 @@ function validateSubmitStep1() {
     ok = false;
   }
 
-  if (!category) {
+  if (!category || !ADMIN_CATEGORIES.includes(category)) {
     document.getElementById("s1Category")?.classList.add("invalid");
-    document.getElementById("err-s1-category").textContent = "Please select a main category.";
+    document.getElementById("err-s1-category").textContent = "Please select a valid category from the list.";
     ok = false;
   }
 
