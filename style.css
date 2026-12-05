@@ -4075,3 +4075,107 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================================================================
+   SAAS ADVISER 3-COLUMN ALPHABETICAL CATEGORIES DIRECTORY UI
+   ========================================================================= */
+.saas-cat-dir-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 24px 28px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.saas-cat-dir-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #E2E8F0;
+  margin-bottom: 22px;
+}
+
+.saas-cat-dir-title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: -0.02em;
+}
+
+.saas-cat-dir-sub {
+  font-size: 0.88rem;
+  color: #64748B;
+  margin-top: 3px;
+}
+
+.saas-cat-letter-group {
+  margin-bottom: 26px;
+}
+
+.saas-cat-letter-heading {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #0F172A;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.saas-cat-three-col-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 32px;
+  row-gap: 10px;
+}
+
+.saas-cat-link-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 4px;
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: #64748B;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  min-width: 0;
+}
+
+.saas-cat-link-item:hover {
+  color: #10B981;
+  background-color: #F8FAFC;
+}
+
+.saas-cat-link-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.saas-cat-link-count {
+  font-size: 0.75rem;
+  color: #94A3B8;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .saas-cat-three-col-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .saas-cat-three-col-grid {
+    grid-template-columns: 1fr;
+  }
+  .saas-cat-dir-card {
+    padding: 18px 16px;
+  }
+}

@@ -639,10 +639,941 @@ const DEFAULT_ADMIN_CATEGORIES = [
   "Developer Tools",
   "SaaS",
   "Marketing",
-  "Mobile Apps"
+  "Mobile Apps",
+  "360 Degree Feedback Software",
+  "360 Reviews Software",
+  "3d Architecture Software",
+  "3D Modeling Software",
+  "3D Modeling Software For Free",
+  "3D Modeling Software For PC",
+  "401(k) Software",
+  "AB Testing Software",
+  "Absence Management Software",
+  "ACA Management Software",
+  "Access Governance Software",
+  "Account Based Marketing Software",
+  "Accounting Practice Management Software",
+  "Accounting Software",
+  "Accounting Software For Free",
+  "Accounting Software For Individuals",
+  "Accounting Software For Mac",
+  "Accounting Software For PC",
+  "Accounting Software For Small Business",
+  "Accounts Payable Automation Software",
+  "Accounts Payable Software",
+  "Accounts Receivable Software",
+  "Ad Blocker Software",
+  "Ad Server Software",
+  "Address Verification Software",
+  "Admissions Software",
+  "Advertising Agency Software",
+  "Affiliate Marketing Software",
+  "Affiliate Program & Software",
+  "After Sales Service Software",
+  "AI Accounting Software",
+  "AI Agent Builders Software",
+  "AI Agent Platform",
+  "AI App Builder Software",
+  "AI Content Writing",
+  "AI CRM Software",
+  "AI Data Science",
+  "AI Image Generator Software",
+  "AI Marketing Tools",
+  "AI Product Demo Video Maker Software",
+  "AI Recruiting Tools",
+  "AI video Generator",
+  "AI Voice Assistants",
+  "AI Workflow Automation",
+  "AI Writing Assistant Software",
+  "Algo Trading Software",
+  "All In One Marketing Platform",
+  "Alumni Management Software",
+  "Animation Software",
+  "Animation Software For Free",
+  "Animation Software For Mac",
+  "Animation Software For PC",
+  "Anti-spam Software",
+  "AntiVirus Software",
+  "API Management Software",
+  "App Builder Software",
+  "App Store Optimization (ASO) Tools",
+  "Apparel Management Software",
+  "Applicant Tracking System",
+  "Application Development Software",
+  "Application Lifecycle Management Software",
+  "Application Performance Monitoring (APM) Tools",
+  "Appointment Reminder Software",
+  "Appointment Scheduling Software",
+  "Architecture Software",
+  "Artificial Intelligence Software",
+  "Asset Management Software",
+  "Asset Tracking Software",
+  "Association Management Software",
+  "Astrology Software",
+  "Attendance Management Software",
+  "Auction Software",
+  "Audience Response Software",
+  "Audio Conferencing Software",
+  "Audio Editing Software",
+  "Audit Software",
+  "Augmented Reality Software",
+  "Auto Dealer Accounting Software",
+  "Auto Dialer Software",
+  "Auto Dialer Software For PC",
+  "Auto Repair Software",
+  "Automated Testing Software",
+  "Background Check Software",
+  "Backup Software",
+  "Backup Software For Free",
+  "Backup Software For Mac",
+  "Backup Software For PC",
+  "Bakery Software",
+  "Bank Reconciliation Software",
+  "Banking System Software",
+  "Bar Code Billing Software",
+  "Beat Plan Software",
+  "Beat Planning Software",
+  "Benefits Administration Software",
+  "Big Data Software",
+  "Bill of Materials (BOM) Software",
+  "Billing And Invoicing Software",
+  "BIM Software",
+  "Biometric Attendance Software",
+  "Biometric Authentication Software",
+  "Blockchain Analysis Tools",
+  "Blockchain as a Service",
+  "Blockchain Payment system",
+  "Blockchain Platform",
+  "Blockchain Security Software",
+  "Board Management Software",
+  "Bookmark Managers",
+  "Bot Platforms Software",
+  "Brand Ambassador Software",
+  "Brand Management Software",
+  "Brand Protection Software",
+  "Browser Security Software",
+  "Bug Fixing software",
+  "Bug Tracking Software",
+  "Bulk SMS Software",
+  "Business Banking Software",
+  "Business Checking Accounts",
+  "Business Continuity Management Software",
+  "Business Email Software",
+  "Business Instant Messaging Software",
+  "Business Intelligence Software",
+  "Business Intelligence Software For Mac",
+  "Business Management Software",
+  "Business Management Software For Mac",
+  "Business Phone Number Software",
+  "Business Phone System",
+  "Business Plan Software",
+  "Business Plan Software For Free",
+  "Business Process Management Software",
+  "Business Process Management Software For Mac",
+  "Business Software Deals",
+  "Buy Now Pay Later Platforms",
+  "Calendar Software",
+  "Call Center Software",
+  "Call Center Software For Mac",
+  "Call Monitoring Software",
+  "Call tracking Software",
+  "Campaign Management Software",
+  "Campground Management Software",
+  "Campus Management Software",
+  "Candidate Assessment Software & Tools",
+  "Candidate Sourcing Software",
+  "Car Rental Software",
+  "Career Management Software",
+  "Cash Flow Management Software",
+  "Catalog Management Software",
+  "CEM Software",
+  "Cemetery Management Software",
+  "Cemetery Software",
+  "Channel Management Software",
+  "Chargeback Software",
+  "Chatbot Software",
+  "Chatbots Software",
+  "Chemical Software",
+  "Cheque Printing Software",
+  "Child Care Software",
+  "Chiropractic Software",
+  "Church Management Software",
+  "Claim Management Software",
+  "classroom management software",
+  "Click Fraud Software",
+  "Client Onboarding Software",
+  "Cloud Call Center Software",
+  "Cloud Communication Platforms",
+  "Cloud Computing Software",
+  "Cloud Contact Center Software",
+  "Cloud Content Collaboration Software",
+  "Cloud Cost Management Software",
+  "Cloud Management Platform",
+  "Cloud Management Platforms",
+  "Cloud security software",
+  "Cloud Storage Software",
+  "Cloud Telephony and IVRS Software",
+  "Club management software",
+  "Content Collaboration Software",
+  "Content Creation Software",
+  "Content Delivery Network (CDN) Software",
+  "Content Management Software For Mac",
+  "Content Management System & Software",
+  "Content Planning Tool",
+  "Contest Software",
+  "Continuous Integration Software",
+  "Contract Management Software",
+  "Contractor Management Software",
+  "Conversation Intelligence Software",
+  "Conversational AI Platforms",
+  "Conversational Marketing Software",
+  "Conversational Support Software",
+  "Core Banking Software",
+  "Corporate Learning Management System",
+  "Creative management software",
+  "Credit Card Processing System",
+  "Credit Monitoring Software",
+  "Credit Repair Software",
+  "CRM Software",
+  "CRM Software For Free",
+  "CRM Software For Individuals",
+  "CRM Software For Mac",
+  "CRM Software For PC",
+  "CRM Software For Small Business",
+  "Cryptocurrency Exchange Software",
+  "Cryptocurrency Wallets",
+  "Currency Exchange Software",
+  "Custom Software",
+  "Customer Advocacy Software",
+  "Customer Data Platform (CDP)",
+  "Customer Experience Management Software",
+  "Customer Feedback Software",
+  "Customer Identity And Access Management (CIAM) Software",
+  "Customer loyalty software",
+  "customer service software",
+  "Customer Success Software",
+  "Customer Support Software",
+  "Cybersecurity Software",
+  "Dashboard Software",
+  "Dashboard Software For Free",
+  "Dashboard Software For Mac",
+  "Data Annotation Software",
+  "Data Center Security Software",
+  "Data Entry Software",
+  "Data Extraction Software",
+  "Data Fabric Software",
+  "Data Governance Software",
+  "Data Labeling Software",
+  "Data Loss Prevention (DLP) Software",
+  "Data Management Software",
+  "Data Management Software For Mac",
+  "Data Mining Software",
+  "Data Recovery Software",
+  "data visualization software",
+  "Database Management Software",
+  "Delivery Management Software",
+  "Demand Side Platform (DSP)",
+  "Dental Imaging Software",
+  "Dental Practice Software",
+  "Dental Software",
+  "Desktop As A Service (DaaS) Software",
+  "DevOps Software",
+  "Diagramming Software",
+  "Diagramming Software For Mac",
+  "Digital Adoption Platform Software",
+  "Digital Asset Management Software",
+  "Digital Experience Platform (DXP)",
+  "digital signage software",
+  "Direct Mail Automation Software",
+  "Directory Software",
+  "Disk Cleanup Software",
+  "Dispute Management Software",
+  "Distribution ERP Software",
+  "Distribution Management Software",
+  "Diversity Recruiting Software",
+  "Document Control Software",
+  "Document Creation Software",
+  "Document Management Software",
+  "Document Management Software For Mac",
+  "Document Workflow Software",
+  "Drop Shipping Software",
+  "Dry Cleaning Software",
+  "E-commerce Platforms",
+  "eCommerce Inventory Management Software",
+  "Ecommerce Software",
+  "Ecommerce Software For Mac",
+  "Ecommerce Tools",
+  "EDiscovery Software",
+  "Education ERP Software",
+  "Education Software",
+  "Electrical Design Software",
+  "Electronic Data Interchange EDI Software",
+  "Electronic Health Records Software",
+  "Electronic Signature Software",
+  "Email Archiving Software",
+  "Email Encryption Software",
+  "Email Finder Tools",
+  "Email Management Software",
+  "Email Marketing Software",
+  "Email Marketing Software For Free",
+  "Email Marketing Software For Mac",
+  "Email Marketing Software For PC",
+  "Email Signature Software",
+  "Email Testing Tools",
+  "Email Tracking Tools & Software",
+  "Email Verification Tools",
+  "Email Warmup Tools",
+  "Employee Advocacy Platform",
+  "Employee Assistance Program",
+  "Employee Branding Software",
+  "Employee Database Software",
+  "Employee Engagement Software",
+  "Employee Experience Management Software",
+  "Employee Experience Platform",
+  "Employee Incentive Program",
+  "Employee Management Software",
+  "Employee Mental Health Software",
+  "Employee Monitoring Software",
+  "Employee Onboarding Software",
+  "Employee Performance Software",
+  "Employee Recognition Software",
+  "Employee Referral Software",
+  "Employee Reward Program & Software",
+  "Employee Scheduling Software",
+  "Employer of Record (EOR) Software",
+  "EMR and Clinic Management Software",
+  "Encryption Key Management Software",
+  "Encryption Software",
+  "Encryption Software For Mac",
+  "Encryption Software For PC",
+  "Encryption Software For Small Business",
+  "Endpoint Protection Software",
+  "Enterprise AI Chatbots Software",
+  "Enterprise Architecture Software",
+  "Enterprise Asset Management (EAM) Software",
+  "Enterprise Content Management Software",
+  "Enterprise HR software",
+  "Enterprise Payroll Software",
+  "Enterprise Wiki Software",
+  "eProcurement Software",
+  "Equity Management Software",
+  "ERP Software",
+  "ERP Software For Free",
+  "ERP Software For Mac",
+  "ETL Tools",
+  "Event Management Software",
+  "Event Marketing Software",
+  "Event Planning Software",
+  "Event Registration & Ticketing Software",
+  "Expense Management Software",
+  "Expense Report Software",
+  "Face Recognition Attendance Software",
+  "Facial Recognition Software",
+  "Facility Management Software",
+  "Fashion Design Software",
+  "FAX Server Software",
+  "Fax Software",
+  "Fax Software For Free",
+  "Fax Software For Mac",
+  "Fax Software For PC",
+  "Field Service Management Software",
+  "Field Service Management Software For Mac",
+  "File Converter Software",
+  "File Sharing Software Products",
+  "File Sync Software",
+  "File Transfer Software",
+  "Financial Analysis Software",
+  "Financial Close Software",
+  "Financial CRM Software",
+  "Financial Risk Management Software",
+  "Financial Wellness Software",
+  "Fitness Club and Gym Automation Software",
+  "Fitness Software",
+  "Fixed Asset Accounting Software",
+  "Fleet Maintenance Software",
+  "Fleet Management Software",
+  "Fleet Management Software For Mac",
+  "Food Delivery Software",
+  "Free 3D Modeling Software",
+  "Free Accounting Software",
+  "Free Applicant Tracking System",
+  "Free Contact Management Software",
+  "Free CRM Software",
+  "Free Fire Department Software",
+  "Free Graphic Design Software",
+  "Free Inventory Management Software",
+  "Free Network Monitoring Software",
+  "Free Payroll Software",
+  "Free Project Management Software",
+  "Free Recruiting Software",
+  "Free Remote Access Software",
+  "Free Scheduling Software",
+  "Free Video Interview Software",
+  "Free VPN Software",
+  "Free Webinar Software",
+  "Freelancer Management System",
+  "Freight Management Software",
+  "Fuel Management Software",
+  "Fund Accounting Software",
+  "Game Localization Software",
+  "Gamification Software",
+  "GDPR Compliance Software",
+  "Generative AI Software",
+  "Geographic Information System Software",
+  "Global Payroll Software",
+  "global video editing software",
+  "GPS Tracking Software",
+  "Graph Database",
+  "Graphic Design Software",
+  "Graphic Design Software For Free",
+  "Graphic Design Software For Mac",
+  "Graphic Design Software For PC",
+  "Grocery Store POS system",
+  "Gym Management Software",
+  "HCM software",
+  "Headless CMS Software",
+  "Health Insurance Software",
+  "Healthcare CRM Software",
+  "Healthcare Software",
+  "Healthcare Supply Chain Software",
+  "Heat Map Software",
+  "Help Desk Software",
+  "Help Desk Software For Free",
+  "Help Desk Software For Mac",
+  "Home Care Software",
+  "Hospital Asset Management Software",
+  "Hospital Billing Software",
+  "Hospital ERP Software",
+  "Hospital Management Software",
+  "Hosted Status Page Software",
+  "Hotel Channel Management Software",
+  "Hotel Front Desk Software",
+  "Hotel Management Software",
+  "Hotel Management Software For Mac",
+  "Housing Society and Apartments Management Software",
+  "HR Analytics Software",
+  "HR Chatbot Software",
+  "HR Employee Mobile App",
+  "HR Software",
+  "HR Software For Free",
+  "HR Software For Mac",
+  "HR software for Startups",
+  "HRIS Software",
+  "HRM Software",
+  "Hybrid Event Platform",
+  "Hybrid Events Software",
+  "Idea Management Software",
+  "Identity And Access Management (IAM) Software",
+  "Identity Management Software",
+  "Image Optimization Software",
+  "Image Recognition Software",
+  "Immigration CRM Software",
+  "Immigration Software",
+  "Inbound Call Tracking Software",
+  "Incident Management Software",
+  "Influencer Marketing Software",
+  "Innovation Software",
+  "Inside Sales Software",
+  "Instagram Scheduling Software",
+  "Institute management software",
+  "Insurance Agency Software",
+  "Insurance Policy Software",
+  "Integration Software",
+  "Interior Design Software",
+  "Interior Design Software For Free",
+  "Interior Design Software For Mac",
+  "Interior Design Software For PC",
+  "Internet Security Software",
+  "Interview Scheduling Software",
+  "Intranet Software",
+  "Inventory Management Software",
+  "Inventory Management Software For Free",
+  "Inventory Management Software For PC",
+  "Inventory software and Stock Management Software",
+  "Investment Management Software",
+  "Investment Portfolio Management Software",
+  "IoT Device Management Software",
+  "IPaaS Software",
+  "Ipad Pos Software",
+  "IT Alerting Software",
+  "IT Asset Management (ITAM) Software",
+  "IT Asset Management Software",
+  "IT Project Management Software",
+  "IT Service Management (ITSM) Software",
+  "Iwms Software",
+  "Java CMS Software",
+  "Jewelry Store Management Software",
+  "Job Board Software",
+  "Job Evaluation Software",
+  "Key Management Software",
+  "Keyword Research Tools Software",
+  "Knowledge Base Software",
+  "Lab Management System & Software",
+  "Label Printing Software",
+  "Laboratory Information Management System (LIMS)",
+  "Landing Page Software",
+  "Language Learning Software",
+  "Law Enforcement Software",
+  "Law Firm and Advocates Software",
+  "Law Practice Management Software",
+  "Lead Capture Software",
+  "Lead Generation Software & Tools",
+  "Lead Management Software",
+  "Lead Scoring Software",
+  "Learning Experience Platform Software",
+  "Learning Management Software",
+  "Lease Management Software",
+  "Leave Management Software",
+  "Leave Management System",
+  "Legal Billing Software",
+  "Library Automation Software",
+  "License Management Software",
+  "Link Management Tools Software",
+  "Live Chat Software",
+  "Live Chat Software For Free",
+  "Live Chat Software For Mac",
+  "Live Chat Software For PC",
+  "Live Stream Software For Mac",
+  "Live Stream Software For PC",
+  "Live Streaming Software & Platform",
+  "Load Balancing Software",
+  "Load Board Software",
+  "Loan Management Software",
+  "Loan Origination Software",
+  "Local Listing Management Software",
+  "Location Intelligence Software",
+  "Log Analysis Software",
+  "Logistics Software",
+  "Logo Design Software",
+  "Low Code Development Platform Software",
+  "Low Code Development Platforms (LCDP) Software",
+  "Loyalty Management Software",
+  "Machine Learning Software",
+  "machine translation software",
+  "Maid Service Software",
+  "Mailroom Management Software",
+  "Mandi Software",
+  "Manufacturing Execution Software",
+  "Market Research Software",
+  "Marketing Analytics Software",
+  "Marketing Attribution Software",
+  "Marketing Automation Software",
+  "Marketing Planning Software",
+  "Marketplace Software",
+  "Massage Therapy Software",
+  "Master Data Management Software",
+  "Medical Billing Software",
+  "Medical Imaging Software",
+  "Medical Practice Management Software",
+  "Medical Store Software",
+  "Meeting Management Tools",
+  "Meeting Software",
+  "Mentoring Software",
+  "Microsoft Partners",
+  "Mind Mapping Software",
+  "Mind Mapping Software For Free",
+  "Mind Mapping Software For PC",
+  "MLM Software",
+  "Mobile Analytics Software",
+  "Mobile Backend As A Service (MBaaS)",
+  "Mobile Banking Software",
+  "Mobile Content Management System",
+  "Mobile Device Management (MDM) Software",
+  "Mobile Event Apps",
+  "Mobile Forms Automation Software",
+  "Mobile Marketing Software",
+  "Mobility Software",
+  "MR Reporting Software",
+  "MRP Software",
+  "Msp Software",
+  "Multi Channel Ecommerce Software",
+  "Multi-Country Payroll Software",
+  "Multichannel Retail Software",
+  "Music Production Software",
+  "Natural Language Processing (NLP) Software",
+  "Network Management Software",
+  "Network Mapping Software",
+  "Network Monitoring Software",
+  "Network Monitoring Software For Mac",
+  "Network Security Software",
+  "NFT Creation Software",
+  "No Code App Builders",
+  "No Code Development Platforms",
+  "No-Code Development Platforms Software",
+  "Nonprofit Accounting Software",
+  "Nonprofit Crm Software",
+  "Note Taking Software",
+  "Note Taking Software For Mac",
+  "Note Taking Software For PC",
+  "NPS Software",
+  "Nutrition Analysis Software",
+  "Observability Software",
+  "Occupational Therapy Software",
+  "OCR Software",
+  "Odoo Partners",
+  "Oil And Gas Software",
+  "OKR Software",
+  "Omnichannel Communication Platform",
+  "On-Premise Project Management Software",
+  "Online Accounting Software",
+  "Online Assessment Software",
+  "Online Banking Software",
+  "Online CRM Software",
+  "Online Form Builder Software",
+  "Online HR Software",
+  "Online IDE",
+  "Online Marketplace Optimization Tools",
+  "Online Ordering Software",
+  "Online Proofing Software",
+  "OPD Management Software",
+  "Open Source Project Management Software",
+  "Open Source Tool",
+  "Operating System Software",
+  "Oracle Partner",
+  "Order Management Software",
+  "Org Chart Software",
+  "OTT Platform",
+  "Packaging Software",
+  "PACS Software",
+  "Parcel Audit Software",
+  "Parking Management Software",
+  "Partner Management Software",
+  "Password Management Software",
+  "Password Management Software For Mac",
+  "Patch Management Software",
+  "Patent Research Software",
+  "Patient Case Management Software",
+  "Patient Engagement Software",
+  "Patient Management Software",
+  "Patient Portal Software",
+  "Patient Scheduling Software",
+  "Payment Gateway Services",
+  "Payment Gateway Software",
+  "Payment Management Software",
+  "Payment Processing Software",
+  "Payroll & Benefits Software",
+  "Payroll Accounting software",
+  "Payroll Outsourcing Software",
+  "Payroll Software",
+  "Payroll Software For Free",
+  "Payroll Software For Small Business",
+  "PDF Software",
+  "PEO Software",
+  "People Analytics Software",
+  "Performance Management System",
+  "Permit Software",
+  "Personal Data Removal Tool",
+  "Personal Finance Software",
+  "Personal Finance Software For Free",
+  "Personal Finance Software For PC",
+  "Personal Trainer Software",
+  "Personalization Software",
+  "Pet Relocation Software",
+  "Pharma ERP Software",
+  "Pharmaceutical Industry Software",
+  "Pharmacy Billing Software",
+  "Photo Editing Software",
+  "Photo Editing Software For Free",
+  "Photo Editing Software For PC",
+  "Photography Studio Software",
+  "Physical Security Software",
+  "Physical Therapy Software",
+  "Plagiarism Checker Software",
+  "Plastic Surgery Software",
+  "Platform As A Service Solutions",
+  "Plumbing Estimating Software",
+  "Plumbing Software",
+  "Podcast Hosting Platforms",
+  "Podcast Hosting Software",
+  "Podiatry Software",
+  "Point Of Sale Software",
+  "Policy Management Software",
+  "Political Campaign Software",
+  "Polling Software",
+  "Pool Service Software",
+  "Pop-Up Builder Software",
+  "Portal Software",
+  "POS Billing Software",
+  "POS Software",
+  "POS Software For Free",
+  "POS Software For PC",
+  "PPC Software",
+  "PR Software",
+  "Practice Management Software",
+  "Pre Employment Testing Software",
+  "Predictive Analytics Software",
+  "Presentation Software",
+  "Presentation Software For PC",
+  "Pricing Optimization Software",
+  "Print Management Software",
+  "Privileged Access Management (PAM) Software",
+  "PRM Software",
+  "Process Orchestration Software",
+  "Procure To Pay Software",
+  "Product Analytics Software",
+  "product demo video software",
+  "Product Information Management (PIM) Software",
+  "Product Lifecycle Management (PLM) Software",
+  "Product Lifecycle Management Software",
+  "Product Management Software",
+  "Product Roadmap Software",
+  "Production Scheduling Software",
+  "Productivity Bots Software",
+  "Productivity Software",
+  "Programmatic Advertising Outplacement",
+  "Project Management Software",
+  "Project Management Software For Free",
+  "Project Management Software For Freelancers",
+  "Project Management Software For Individuals",
+  "Project Management Software For Mac",
+  "Project Management Software For PC",
+  "Project Management Software For Small Business",
+  "Project Management Software In India",
+  "Project Management Software In USA",
+  "Project Management Software With Microsoft Teams Integration",
+  "Project Management Software With Mobile App",
+  "Project Management Software With Quickbooks Integration",
+  "Project Management Software With Salesforce Integration",
+  "Project Management Software With Slack Integration",
+  "Project Management Software With Time Tracking",
+  "Project Portfolio Management Software",
+  "Proofreading Software",
+  "Property Management Software",
+  "Property Management Software For Mac",
+  "Proposal Software",
+  "Prototyping Software",
+  "Public Transportation Software",
+  "Public Works Software",
+  "Publishing And Subscriptions Software",
+  "Punch List Software",
+  "Purchasing Software",
+  "Push Notification Software",
+  "QR Code Generator Software",
+  "Qualitative Data Analysis Software",
+  "Quality Management Software",
+  "Queue Management Software",
+  "Quick Commerce Software",
+  "Quotation Management Software",
+  "Rank Tracking Software",
+  "Real Estate Agency Software",
+  "Real Estate CMA Software",
+  "Real Estate CRM Software",
+  "Real Estate ERP",
+  "Real Estate Investment Management Software",
+  "Real Estate Marketing Software",
+  "Real Estate Transaction Management Software",
+  "Recruiting Agency Software",
+  "Recruiting Automation Software",
+  "Recruiting Software",
+  "Recruitment CRM Software",
+  "Recruitment Marketing Platforms",
+  "Recurring Billing Software",
+  "Recycling Software",
+  "Reference Check Software",
+  "Referral Management Software",
+  "Registration Software",
+  "Remote Access Software",
+  "Remote Access Software For Free",
+  "Remote Access Software For Mac",
+  "Remote Access Software For PC",
+  "Remote Monitoring And Management (RMM) Software",
+  "Remote Support Tools",
+  "Remote Work Software",
+  "Repository Management Software",
+  "Reputation Management Software",
+  "Requirements Management Software",
+  "Reservation & Booking Software",
+  "Reservation and Booking Management Software",
+  "Resource Management Software",
+  "Restaurant Billing Software",
+  "Restaurant Management Software",
+  "Restaurant POS Software",
+  "Restaurant Scheduling Software",
+  "Retail Accounting software",
+  "Retail Billing Software",
+  "Retail POS Software",
+  "Retail Software",
+  "Retail Software For PC",
+  "Retailing Software",
+  "Risk Candidate Assessment Software",
+  "Risk Management Software",
+  "Robotic Process Automation (RPA) Software",
+  "Route Planning Software",
+  "Route Planning Software For PC",
+  "Saas Management Software",
+  "SaaS Spend Management Software",
+  "Sales Coaching Software",
+  "Sales Commission Software",
+  "Sales CRM Software",
+  "Sales Enablement Software",
+  "Sales Engagement Software",
+  "Sales Forecasting Software",
+  "Sales Intelligence Software",
+  "Sales Management Software",
+  "Sales Pipeline Management Software",
+  "Sales Prospecting Tools",
+  "Sales Tracking Software",
+  "Salesforce Automation Software",
+  "Salon and Spa Software",
+  "School ERP Software",
+  "School Management Software",
+  "School Management Software For Free",
+  "School Management Software For Mac",
+  "School Management Software For PC",
+  "Screen Recording Software",
+  "Screen Recording Software For Mac",
+  "Screen Recording Software For PC",
+  "Security Management System",
+  "Seed To Sale Cannabis Software",
+  "SEO Software",
+  "SEO Software For Free",
+  "Service Desk Software",
+  "Shopping Cart Software",
+  "Shopping Cart Software For Mac",
+  "Simulation Software",
+  "Single Sign On Software",
+  "Single Sign-on (SSO) Platforms",
+  "Site Search Software",
+  "Skill Assessment Software",
+  "Small Business HR Software",
+  "SMS Marketing Software",
+  "Social Media Advertising Tools",
+  "Social Media Analytics Tools",
+  "Social Media Management Software",
+  "Social Media Marketing Software",
+  "Social Networking Software",
+  "Social Proof Marketing Software",
+  "Software Development Analytics Tools",
+  "Software Supply Chain Security",
+  "Software Testing Tools",
+  "Space Management Software",
+  "Spa And Salon Management Software",
+  "Speech Analytics Software",
+  "Spend Management Software",
+  "Spreadsheets Software",
+  "Staffing Software",
+  "Static Code Analysis Tools",
+  "Statistical Analysis Software",
+  "Stock Portfolio Management Software",
+  "Student Information System Software",
+  "Subscription Analytics Software",
+  "Subscription Billing Software",
+  "Subscription Management Software",
+  "Supermarket Billing Software",
+  "Supply Chain Business Networks Software",
+  "Supply Chain Management Software",
+  "Supply Chain Planning Software",
+  "Supply Chain Suite",
+  "Supply Chain Visibility Software",
+  "Survey/ User Feedback Software",
+  "Tag Management Software",
+  "Takeoff Software",
+  "Talent Management Software",
+  "Talent Sourcing Software",
+  "Task Management Software",
+  "Task Management Software For Individuals",
+  "Task Management Software For Mac",
+  "Task Management Software For PC",
+  "Tax Preparation Software",
+  "Team Collaboration Software",
+  "Team Management Software",
+  "Tech Assessment Software",
+  "Telemarketing Software",
+  "Telemedicine Software",
+  "Text Mining Software",
+  "Text To Speech Software",
+  "Ticketing Software",
+  "Time & Attendance Software",
+  "Time & Expense Management Software",
+  "Time Clock Software",
+  "Time Management Software",
+  "Time Tracking App & Software",
+  "Time Tracking Software For PC",
+  "Trading Tools",
+  "Training Management Systems",
+  "Transactional Email Software",
+  "Transcription Software",
+  "Translation Management System",
+  "Travel Agency Software",
+  "Travel Management Software",
+  "Trend Tracking Tools",
+  "Trucking Payroll Software",
+  "Trust Accounting Software",
+  "ui ux design software",
+  "Unified Endpoint Management (UEM) Software",
+  "University Management Software",
+  "URL Shorteners",
+  "Utility Billing Software",
+  "UX Software",
+  "Vacation Rental Software",
+  "vehicle tracking system",
+  "Vertical Industry Software",
+  "Veterinary Software",
+  "Video Conferencing Software",
+  "Video Conferencing Software For Free",
+  "Video Conferencing Software For Mac",
+  "Video Conferencing Software For PC",
+  "Video Editing Software",
+  "Video Editing Software For Free",
+  "Video Editing Software For Mac",
+  "Video Editing Software For PC",
+  "Video Hosting Software",
+  "Video Interview Software",
+  "Video Interviewing Software",
+  "Video Management Software",
+  "Video Survey Software",
+  "Virtual Call Center Software",
+  "Virtual Career Fairs Platform",
+  "Virtual Classroom Software",
+  "Virtual Event Platforms",
+  "Virtual Phone System Software",
+  "Virtual Private Servers (VPS) Providers",
+  "Virtual Receptionist Services Providers",
+  "Visitor Identification Software",
+  "Visitor Management Software",
+  "VoIP Providers",
+  "Volunteer Management Software",
+  "VPN Service & Software",
+  "VPN Software",
+  "VPN Software For Free",
+  "Vulnerability Management Software",
+  "Warehouse Management Software",
+  "Warranty Management Software",
+  "Web Analytics Software",
+  "Web Conferencing Software",
+  "Web Content Management Software",
+  "Web Hosting Software",
+  "Webinar Software",
+  "Webinar Software For Free",
+  "Webinar Software For Mac",
+  "Webinar Software For PC",
+  "Website Builder Software",
+  "Website Builder Software For Free",
+  "Website Builder Software For Mac",
+  "Website Builder Software For PC",
+  "Website Development & Management Software",
+  "Website Monitoring Software",
+  "Website Screenshot Software",
+  "Website Security Software",
+  "WhatsApp Business API Providers",
+  "Whatsapp Marketing Software",
+  "Whiteboard Software",
+  "Whiteboard Software For Mac",
+  "Whiteboard Software For PC",
+  "Wholesale Billing Software",
+  "Wireframe Tools",
+  "Wireframe Tools For Mac",
+  "Work Operating System",
+  "Workflow Automation Software",
+  "Workflow Management Software",
+  "Workforce Management Software",
+  "Workforce Planning Software",
+  "Yoga Studio Software"
 ];
 
-let ADMIN_CATEGORIES = loadAdminCategories();
+let ADMIN_CATEGORIES = sortCategoriesAZLineWise(loadAdminCategories());
+window.ADMIN_CATEGORIES = ADMIN_CATEGORIES;
+console.log('[ToolSpace v21] Categories loaded count:', ADMIN_CATEGORIES.length);
 let categoryMatrixSearchQuery = "";
 
 function getFirebaseCategoriesEndpoint() {
@@ -673,15 +1604,18 @@ function saveDeletedCategorySet(setObj) {
   } catch (e) { }
 }
 
+const STORAGE_KEY_MASTER_CAT_SEED = "toolspace_master_cat_seed_936_v19";
+
 function loadAdminCategories() {
   const deletedSet = loadDeletedCategorySet();
+  const cleaned = [];
+  const seen = new Set();
+
   try {
     const raw = localStorage.getItem(STORAGE_KEY_ADMIN_CATEGORIES);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        const cleaned = [];
-        const seen = new Set();
         parsed.forEach(item => {
           const name = String(item || "").trim();
           const key = name.toLowerCase();
@@ -690,14 +1624,28 @@ function loadAdminCategories() {
             cleaned.push(name);
           }
         });
-        return cleaned;
       }
     }
   } catch (e) { }
-  return DEFAULT_ADMIN_CATEGORIES.filter(name => !deletedSet.has(name.toLowerCase()));
+
+  DEFAULT_ADMIN_CATEGORIES.forEach(dc => {
+    const name = String(dc || "").trim();
+    const key = name.toLowerCase();
+    if (name && !seen.has(key) && !deletedSet.has(key)) {
+      seen.add(key);
+      cleaned.push(name);
+    }
+  });
+
+  const sorted = sortCategoriesAZLineWise(cleaned);
+  try {
+    localStorage.setItem(STORAGE_KEY_ADMIN_CATEGORIES, JSON.stringify(sorted));
+  } catch (e) { }
+  return sorted;
 }
 
 function saveAdminCategoriesLocal() {
+  ADMIN_CATEGORIES = sortCategoriesAZLineWise(ADMIN_CATEGORIES);
   try {
     localStorage.setItem(STORAGE_KEY_ADMIN_CATEGORIES, JSON.stringify(ADMIN_CATEGORIES));
   } catch (e) { }
@@ -738,15 +1686,16 @@ async function syncCategoriesFromCloud() {
         }
       });
       if (merged.length > 0) {
-        const localSeen = new Set(merged.map(n => n.toLowerCase()));
-        ADMIN_CATEGORIES.forEach(localCat => {
-          const lk = String(localCat || "").trim().toLowerCase();
-          if (lk && !localSeen.has(lk) && !deletedSet.has(lk)) {
-            localSeen.add(lk);
-            merged.push(localCat);
+        const allSeen = new Set(merged.map(n => n.toLowerCase()));
+        const combineList = [...ADMIN_CATEGORIES, ...DEFAULT_ADMIN_CATEGORIES];
+        combineList.forEach(catItem => {
+          const lk = String(catItem || "").trim().toLowerCase();
+          if (lk && !allSeen.has(lk) && !deletedSet.has(lk)) {
+            allSeen.add(lk);
+            merged.push(String(catItem).trim());
           }
         });
-        ADMIN_CATEGORIES = merged;
+        ADMIN_CATEGORIES = sortCategoriesAZLineWise(merged);
         saveAdminCategoriesLocal();
         refreshAllViews();
         renderCategoriesMatrixView();
@@ -819,6 +1768,21 @@ async function removeCategoryFromCloud(categoryName) {
   }
 }
 
+function sortCategoriesAZLineWise(catList) {
+  const arr = Array.isArray(catList) ? [...catList] : [];
+  const seen = new Set();
+  const unique = [];
+  arr.forEach(item => {
+    const clean = String(item || "").trim();
+    const key = clean.toLowerCase();
+    if (clean && !seen.has(key)) {
+      seen.add(key);
+      unique.push(clean);
+    }
+  });
+  return unique.sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+}
+
 function getManagedCategoryNames() {
   return [...ADMIN_CATEGORIES];
 }
@@ -872,65 +1836,73 @@ function renderCategoriesMatrixView() {
   });
 
   const q = String(categoryMatrixSearchQuery || "").trim().toLowerCase();
-  const filteredCats = ADMIN_CATEGORIES.filter(catName =>
+  const sortedCats = sortCategoriesAZLineWise(ADMIN_CATEGORIES);
+  const filteredCats = sortedCats.filter(catName =>
     !q || catName.toLowerCase().includes(q)
   );
 
-  // 3-row matrix layout: 3 category cards per row across rows
-  const rows = [];
-  for (let i = 0; i < filteredCats.length; i += 3) {
-    rows.push(filteredCats.slice(i, i + 3));
-  }
+  // Group categories A-Z line-wise under letter headings (#, A..Z) in SaaS Adviser 3-column directory style
+  const groups = new Map();
+  filteredCats.forEach(catName => {
+    const firstCh = (String(catName || "").trim()[0] || "#").toUpperCase();
+    const bucket = /^[A-Z]$/.test(firstCh) ? firstCh : "#";
+    if (!groups.has(bucket)) groups.set(bucket, []);
+    groups.get(bucket).push(catName);
+  });
 
-  const rowsHtml = rows.length
-    ? rows.map((rowItems, rIdx) => `
-      <div class="cat-matrix-row" data-row-index="${rIdx}">
-        ${rowItems.map(catName => {
-          const meta = getCatMeta(catName);
-          const count = countsMap[catName] || 0;
-          return `
-            <div class="pop-cat-card" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px;" onclick="filterDirectoryByCategory('${escapeHTML(catName)}')">
-              <div style="display:flex; align-items:center; gap:12px; min-width:0;">
-                <div class="cat-svg-box" style="background:${meta.bg}; color:${meta.color}; flex-shrink:0;">${meta.svg}</div>
-                <div style="min-width:0;">
-                  <strong style="display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(catName)}</strong>
-                  <small>${count} listed ${count === 1 ? "product" : "products"}</small>
-                </div>
-              </div>
-              <span style="color:#64748B; font-weight:700;">›</span>
+  const orderedKeys = Array.from(groups.keys()).sort((a, b) => {
+    if (a === "#") return -1;
+    if (b === "#") return 1;
+    return a.localeCompare(b);
+  });
+
+  const groupsHtml = orderedKeys.length
+    ? orderedKeys.map(letterKey => {
+        const items = groups.get(letterKey) || [];
+        return `
+          <div class="saas-cat-letter-group">
+            <div class="saas-cat-letter-heading">${escapeHTML(letterKey)}</div>
+            <div class="saas-cat-three-col-grid">
+              ${items.map(catName => {
+                const count = countsMap[catName] || 0;
+                return `
+                  <a href="#directory" class="saas-cat-link-item" onclick="event.preventDefault(); filterDirectoryByCategory('${escapeHTML(catName)}')" title="${escapeHTML(catName)}">
+                    <span class="saas-cat-link-name">${escapeHTML(catName)}</span>
+                    ${count > 0 ? `<span class="saas-cat-link-count">${count}</span>` : ""}
+                  </a>
+                `;
+              }).join("")}
             </div>
-          `;
-        }).join("")}
-      </div>
-    `).join("")
-    : `<div class="card-box" style="text-align:center; padding:28px;">
-        <p class="muted">Koi category nahi mili. Admin Panel se nayi category add karein.</p>
+          </div>
+        `;
+      }).join("")
+    : `<div style="text-align:center; padding:28px;">
+        <p class="muted">Koi category nahi mili. Search clear karein ya nayi category add karein.</p>
       </div>`;
 
   viewEl.innerHTML = `
-    <div class="card-box" style="margin-bottom:18px;">
-      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+    <div class="saas-cat-dir-card">
+      <div class="saas-cat-dir-top">
         <div>
-          <span class="tag-pill">Admin Managed Catalog</span>
-          <h1 style="margin-top:6px;">Product Categories (${ADMIN_CATEGORIES.length})</h1>
-          <p class="muted" style="font-size:0.88rem;">Admin panel se add ki gayi categories yahan 3-column rows mein dikhti hain. Kisi bhi category par click karke tools filter karein.</p>
+          <h1 class="saas-cat-dir-title">Product Categories (${sortedCats.length})</h1>
+          <p class="saas-cat-dir-sub">A–Z line-wise directory • Click any category to view matching tools</p>
         </div>
         <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
           <input
             type="text"
             id="categoriesMatrixSearchInput"
             class="input"
-            style="min-width:220px;"
+            style="min-width:230px;"
             placeholder="Search categories..."
             value="${escapeHTML(categoryMatrixSearchQuery)}"
           />
           <button type="button" class="btn btn-outline btn-sm" onclick="switchView('directory')">All Products →</button>
         </div>
       </div>
-    </div>
 
-    <div id="categoriesThreeRowMatrixContainer">
-      ${rowsHtml}
+      <div id="categoriesThreeRowMatrixContainer">
+        ${groupsHtml}
+      </div>
     </div>
   `;
 
@@ -983,7 +1955,7 @@ function syncCategorySelectsAndSearchablePicker() {
       const q = (searchBox.value || "").trim().toLowerCase();
       const allC = getManagedCategoryNames();
       const matches = q
-        ? allC.filter(c => c.toLowerCase().includes(q))
+        ? allC.filter(c => c.toLowerCase().includes(q)).slice(0, 18)
         : allC.slice(0, 8);
 
       if (!matches.length) {
@@ -1147,6 +2119,24 @@ async function adminDeleteCategory(categoryName) {
   showToast(`🗑️ Category "${clean}" removed.`);
 }
 
+function ensureToolCategorySortedAZ(categoryName) {
+  const cleanCat = String(categoryName || "").trim();
+  if (!cleanCat) return;
+  const deletedSet = loadDeletedCategorySet();
+  deletedSet.delete(cleanCat.toLowerCase());
+  saveDeletedCategorySet(deletedSet);
+
+  const exists = ADMIN_CATEGORIES.some(c => c.toLowerCase() === cleanCat.toLowerCase());
+  if (!exists) {
+    ADMIN_CATEGORIES.push(cleanCat);
+  }
+  ADMIN_CATEGORIES = sortCategoriesAZLineWise(ADMIN_CATEGORIES);
+  saveAdminCategoriesLocal();
+  if (typeof pushCategoryToCloud === "function") {
+    pushCategoryToCloud(cleanCat).catch(() => { });
+  }
+}
+
 function getRealCategoryCounts() {
   const counts = {};
   PRODUCTS.forEach(p => {
@@ -1273,6 +2263,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function refreshAllViews() {
+  window.ADMIN_CATEGORIES = ADMIN_CATEGORIES;
   updateGlobalCounters();
   ensureNavCategoriesButtonExists();
   const navCatBadge = document.getElementById("navCategoriesCount");
@@ -1856,11 +2847,17 @@ async function adminDeleteProduct(productId) {
 // =========================================================================
 // 4. HOME, DIRECTORY, DETAIL, COMPARE, AI FINDER & SAVED TOOLS
 // =========================================================================
+const HOME_MAIN_CATEGORIES = ["AI Tools", "Productivity", "Design", "Developer Tools", "SaaS"];
+
 function renderHomeSections() {
   const realCats = getRealCategoryCounts();
+  const homeFiveCats = HOME_MAIN_CATEGORIES.map(mainName => {
+    const found = realCats.find(c => c.name.toLowerCase() === mainName.toLowerCase());
+    return found || { name: mainName, count: 0, meta: getCatMeta(mainName) };
+  });
 
   const strip = document.getElementById("quickCategoryStrip");
-  strip.innerHTML = realCats.map(cat => `
+  strip.innerHTML = homeFiveCats.map(cat => `
     <button type="button" class="cat-dock-card" onclick="filterDirectoryByCategory('${escapeHTML(cat.name)}')">
       <span class="cat-dock-icon" style="background:${cat.meta.bg}; color:${cat.meta.color};">${cat.meta.svg}</span>
       <span class="cat-dock-info">
@@ -1883,7 +2880,7 @@ function renderHomeSections() {
   `;
 
   const popCatGrid = document.getElementById("popularCategoriesGrid");
-  popCatGrid.innerHTML = realCats.map(cat => `
+  popCatGrid.innerHTML = homeFiveCats.map(cat => `
     <div class="pop-cat-card" onclick="filterDirectoryByCategory('${escapeHTML(cat.name)}')">
       <div class="cat-svg-box" style="background:${cat.meta.bg}; color:${cat.meta.color};">${cat.meta.svg}</div>
       <div>
@@ -1953,21 +2950,78 @@ function renderSavedToolsView() {
       </div>`;
 }
 
+let isDirCategoriesExpanded = false;
+let dirSidebarCatSearchQuery = "";
+
 function renderDirectoryFilters() {
   const realCats = getRealCategoryCounts();
   const catList = document.getElementById("categoryFilterList");
+  if (!catList) return;
   const previouslyChecked = Array.from(document.querySelectorAll(".cat-filter:checked")).map(cb => cb.value);
 
-  catList.innerHTML = realCats.map(c => `
-    <label>
-      <input type="checkbox" class="cat-filter" value="${escapeHTML(c.name)}" ${previouslyChecked.includes(c.name) ? "checked" : ""} />
-      ${escapeHTML(c.name)} (${c.count})
-    </label>
-  `).join("");
+  // Ensure a compact category search box exists right above the checkbox list
+  let sideSearchInp = document.getElementById("dirSidebarCatSearchInput");
+  if (!sideSearchInp && catList.parentNode) {
+    sideSearchInp = document.createElement("input");
+    sideSearchInp.type = "text";
+    sideSearchInp.id = "dirSidebarCatSearchInput";
+    sideSearchInp.className = "input";
+    sideSearchInp.style.marginBottom = "8px";
+    sideSearchInp.style.fontSize = "0.8rem";
+    sideSearchInp.style.padding = "6px 10px";
+    sideSearchInp.placeholder = "Filter categories...";
+    sideSearchInp.value = dirSidebarCatSearchQuery;
+    sideSearchInp.addEventListener("input", () => {
+      dirSidebarCatSearchQuery = sideSearchInp.value;
+      renderDirectoryFilters();
+    });
+    catList.parentNode.insertBefore(sideSearchInp, catList);
+  }
+
+  const q = String(dirSidebarCatSearchQuery || "").trim().toLowerCase();
+  const matchingCats = q
+    ? realCats.filter(c => c.name.toLowerCase().includes(q))
+    : realCats;
+
+  const INITIAL_VISIBLE = 7;
+  const shouldCollapse = !q && !isDirCategoriesExpanded && matchingCats.length > INITIAL_VISIBLE;
+
+  // Always keep checked categories visible even when collapsed
+  let visibleCats = matchingCats;
+  if (shouldCollapse) {
+    const topSlice = matchingCats.slice(0, INITIAL_VISIBLE);
+    const topSet = new Set(topSlice.map(c => c.name));
+    const extraChecked = matchingCats.filter(c => previouslyChecked.includes(c.name) && !topSet.has(c.name));
+    visibleCats = [...topSlice, ...extraChecked];
+  }
+
+  const hiddenCount = matchingCats.length - visibleCats.length;
+
+  catList.innerHTML = (visibleCats.length
+    ? visibleCats.map(c => `
+        <label>
+          <input type="checkbox" class="cat-filter" value="${escapeHTML(c.name)}" ${previouslyChecked.includes(c.name) ? "checked" : ""} />
+          <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHTML(c.name)}">${escapeHTML(c.name)} (${c.count})</span>
+        </label>
+      `).join("")
+    : `<small class="muted">No matching category</small>`) +
+    (!q && matchingCats.length > INITIAL_VISIBLE
+      ? `<button type="button" id="dirToggleMoreCatsBtn" class="text-btn" style="margin-top:6px; text-align:left; font-size:0.8rem;">
+          ${isDirCategoriesExpanded ? "Show Less ⌃" : `+ More (${hiddenCount} more) ⌄`}
+        </button>`
+      : "");
 
   document.querySelectorAll(".cat-filter").forEach(cb => {
     cb.addEventListener("change", renderDirectory);
   });
+
+  const toggleBtn = document.getElementById("dirToggleMoreCatsBtn");
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", () => {
+      isDirCategoriesExpanded = !isDirCategoriesExpanded;
+      renderDirectoryFilters();
+    });
+  }
 }
 
 function filterDirectoryByCategory(categoryName) {
@@ -3305,6 +4359,8 @@ function handleFourStepFinalSubmit(e) {
     reviews: []
   };
 
+  ensureToolCategorySortedAZ(category);
+  ensureToolCategorySortedAZ(category);
   PRODUCTS.unshift(newProduct);
   saveProducts();
   pushNewToolToCloud(newProduct);
