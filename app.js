@@ -737,10 +737,20 @@ async function syncCategoriesFromCloud() {
           merged.push(name);
         }
       });
-      ADMIN_CATEGORIES = merged;
-      saveAdminCategoriesLocal();
-      refreshAllViews();
-      renderCategoriesMatrixView();
+      if (merged.length > 0) {
+        const localSeen = new Set(merged.map(n => n.toLowerCase()));
+        ADMIN_CATEGORIES.forEach(localCat => {
+          const lk = String(localCat || "").trim().toLowerCase();
+          if (lk && !localSeen.has(lk) && !deletedSet.has(lk)) {
+            localSeen.add(lk);
+            merged.push(localCat);
+          }
+        });
+        ADMIN_CATEGORIES = merged;
+        saveAdminCategoriesLocal();
+        refreshAllViews();
+        renderCategoriesMatrixView();
+      }
     }
   } catch (e) { }
 }
@@ -1107,8 +1117,10 @@ function renderAdminCategoryManager() {
       inp.value = "";
       refreshAllViews();
       renderCategoriesMatrixView();
+      syncCategorySelectsAndSearchablePicker();
       await pushCategoryToCloud(newCat);
-      showToast(`✅ Category "${newCat}" added!`);
+      await syncCategoriesFromCloud();
+      showToast(`✅ Category "${newCat}" added & synced across all sections!`);
     });
   }
 }
@@ -1270,6 +1282,8 @@ function refreshAllViews() {
   renderDirectory();
   renderCategoriesMatrixView();
   syncCategorySelectsAndSearchablePicker();
+  const sBox = document.getElementById("s1CategorySearchBox");
+  if (sBox) sBox.dispatchEvent(new Event("input"));
   renderCompareMatrix();
   renderSavedToolsView();
   if (getAdminSession()) renderAdminPanel();
